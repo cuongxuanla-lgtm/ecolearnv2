@@ -1,0 +1,3969 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>EcoLearn - Học tập Xanh</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* RESET & BASE */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        :root {
+            --primary: #0A7C72;
+            --primary-light: #E6F7F5;
+            --primary-dark: #06695F;
+            --accent: #FFD166;
+            --accent-dark: #E6B950;
+            --text: #333333;
+            --text-light: #666666;
+            --background: #FFFFFF;
+            --surface: #F8F9FA;
+            --border: #E1E5E9;
+            --success: #4CAF50;
+            --warning: #FF9800;
+            --danger: #F44336;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            --radius: 16px;
+            --radius-sm: 8px;
+            --header-height: 60px;
+            --nav-height: 70px;
+            --safe-area: env(safe-area-inset-bottom, 0px);
+        }
+        
+        html, body {
+            height: 100%;
+            overflow: hidden;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            color: var(--text);
+            background-color: var(--background);
+            touch-action: manipulation;
+        }
+        
+        /* APP WRAPPER */
+        #app {
+            height: 100%;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        /* SCREEN SYSTEM */
+        .screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--background);
+            transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease;
+            overflow-y: auto;
+            overflow-x: hidden;
+            z-index: 10;
+            padding-bottom: calc(var(--nav-height) + 20px);
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        .screen.hidden {
+            transform: translateX(100%);
+            opacity: 0;
+            pointer-events: none;
+        }
+        
+        .screen.active {
+            transform: translateX(0);
+            opacity: 1;
+            pointer-events: all;
+        }
+        
+        .screen.slide-left {
+            transform: translateX(-100%);
+        }
+        
+        /* HEADER */
+        .app-header {
+            height: var(--header-height);
+            background-color: var(--primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            padding: 0 16px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .header-title {
+            font-size: 20px;
+            font-weight: 600;
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        
+        .header-action {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 20px;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: background-color 0.2s;
+        }
+        
+        .header-action:active {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+        
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid white;
+            background-color: var(--primary-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 16px;
+        }
+        
+        /* NAVIGATION */
+        .app-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: calc(var(--nav-height) + var(--safe-area));
+            background-color: white;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding-bottom: var(--safe-area);
+            z-index: 200;
+        }
+        
+        .nav-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            color: var(--text-light);
+            text-decoration: none;
+            transition: color 0.2s;
+            position: relative;
+        }
+        
+        .nav-item.active {
+            color: var(--primary);
+        }
+        
+        .nav-icon {
+            font-size: 22px;
+            margin-bottom: 4px;
+        }
+        
+        .nav-label {
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .nav-badge {
+            position: absolute;
+            top: 8px;
+            right: calc(50% - 16px);
+            background-color: var(--danger);
+            color: white;
+            font-size: 10px;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        /* CONTENT */
+        .content {
+            padding: 16px;
+        }
+        
+        .section-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        /* DASHBOARD SCREEN */
+        .user-card {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            border-radius: var(--radius);
+            padding: 20px;
+            color: white;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow);
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+        
+        .user-avatar-large {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid white;
+            background-color: var(--primary-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 24px;
+        }
+        
+        .user-details {
+            flex: 1;
+        }
+        
+        .user-name {
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        
+        .user-level {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        .green-points-card {
+            background-color: rgba(255, 255, 255, 0.15);
+            border-radius: var(--radius-sm);
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .points-label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        .points-value {
+            font-size: 32px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .points-icon {
+            color: var(--accent);
+        }
+        
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+        
+        .action-btn {
+            background-color: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+        
+        .action-btn:active {
+            transform: translateY(2px);
+            background-color: var(--primary-light);
+        }
+        
+        .action-icon {
+            font-size: 24px;
+            color: var(--primary);
+        }
+        
+        .action-label {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text);
+        }
+        
+        .lesson-progress {
+            background-color: var(--surface);
+            border-radius: var(--radius);
+            padding: 20px;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow);
+        }
+        
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        
+        .progress-bar {
+            height: 12px;
+            background-color: var(--border);
+            border-radius: 6px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary) 0%, var(--primary-light) 100%);
+            border-radius: 6px;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        .progress-text {
+            font-size: 14px;
+            color: var(--text-light);
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        /* LESSONS SCREEN */
+        .lessons-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+        }
+        
+        .lesson-card {
+            background-color: white;
+            border-radius: var(--radius);
+            padding: 20px;
+            box-shadow: var(--shadow);
+            border-left: 5px solid var(--primary);
+            transition: all 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .lesson-card:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .lesson-status {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            color: white;
+        }
+        
+        .lesson-status.locked {
+            background-color: var(--text-light);
+        }
+        
+        .lesson-status.unlocked {
+            background-color: var(--warning);
+        }
+        
+        .lesson-status.completed {
+            background-color: var(--success);
+        }
+        
+        .lesson-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text);
+        }
+        
+        .lesson-description {
+            font-size: 14px;
+            color: var(--text-light);
+            margin-bottom: 16px;
+            line-height: 1.5;
+        }
+        
+        .lesson-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+            color: var(--text-light);
+        }
+        
+        .lesson-reward {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            color: var(--primary);
+            font-weight: 500;
+        }
+        
+        /* LESSON DETAIL SCREEN */
+        .lesson-detail-content {
+            padding: 20px;
+            line-height: 1.6;
+        }
+        
+        .lesson-detail-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            color: var(--text);
+        }
+        
+        .lesson-detail-text {
+            font-size: 16px;
+            color: var(--text);
+            margin-bottom: 24px;
+            text-align: justify;
+        }
+        
+        .lesson-detail-text p {
+            margin-bottom: 16px;
+        }
+        
+        .lesson-detail-text ul, .lesson-detail-text ol {
+            margin-left: 20px;
+            margin-bottom: 16px;
+        }
+        
+        .lesson-detail-text li {
+            margin-bottom: 8px;
+        }
+        
+        .lesson-detail-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 32px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+        }
+        
+        .btn-full {
+            flex: 1;
+        }
+        
+        /* QUIZ SCREEN */
+        .quiz-header {
+            background-color: var(--surface);
+            border-radius: var(--radius);
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+        }
+        
+        .quiz-title {
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text);
+        }
+        
+        .quiz-progress {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        
+        .question-counter {
+            font-size: 14px;
+            color: var(--text-light);
+        }
+        
+        .quiz-timer {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--warning);
+            font-weight: 500;
+        }
+        
+        .question-card {
+            background-color: white;
+            border-radius: var(--radius);
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+        }
+        
+        .question-text {
+            font-size: 18px;
+            font-weight: 500;
+            margin-bottom: 24px;
+            line-height: 1.4;
+            color: var(--text);
+        }
+        
+        .options-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+        
+        .option-btn {
+            padding: 16px;
+            border: 2px solid var(--border);
+            border-radius: var(--radius-sm);
+            background-color: white;
+            text-align: left;
+            font-size: 16px;
+            transition: all 0.2s;
+        }
+        
+        .option-btn:active {
+            background-color: var(--primary-light);
+        }
+        
+        .option-btn.selected {
+            border-color: var(--primary);
+            background-color: var(--primary-light);
+        }
+        
+        .option-btn.correct {
+            border-color: var(--success);
+            background-color: rgba(76, 175, 80, 0.1);
+        }
+        
+        .option-btn.incorrect {
+            border-color: var(--danger);
+            background-color: rgba(244, 67, 54, 0.1);
+        }
+        
+        .quiz-controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 24px;
+        }
+        
+        .btn {
+            padding: 14px 24px;
+            border-radius: var(--radius-sm);
+            border: none;
+            font-size: 16px;
+            font-weight: 500;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .btn:active {
+            transform: translateY(2px);
+        }
+        
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary:active {
+            background-color: var(--primary-dark);
+        }
+        
+        .btn-secondary {
+            background-color: var(--surface);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+        
+        /* QUIZ RESULT SCREEN */
+        .quiz-result {
+            padding: 40px 24px;
+            text-align: center;
+        }
+        
+        .result-icon {
+            font-size: 80px;
+            margin-bottom: 24px;
+        }
+        
+        .result-icon.success {
+            color: var(--success);
+        }
+        
+        .result-icon.warning {
+            color: var(--warning);
+        }
+        
+        .result-title {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            color: var(--text);
+        }
+        
+        .result-score {
+            font-size: 64px;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+        
+        .result-details {
+            font-size: 16px;
+            color: var(--text-light);
+            margin-bottom: 32px;
+        }
+        
+        .result-reward {
+            background-color: var(--primary-light);
+            border-radius: var(--radius);
+            padding: 20px;
+            margin-bottom: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--primary);
+        }
+        
+        .result-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        /* SHOP SCREEN */
+        .shop-categories {
+            display: flex;
+            overflow-x: auto;
+            gap: 12px;
+            margin-bottom: 20px;
+            padding-bottom: 8px;
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        .category-btn {
+            padding: 10px 20px;
+            border-radius: 50px;
+            background-color: var(--surface);
+            border: 1px solid var(--border);
+            font-size: 14px;
+            font-weight: 500;
+            white-space: nowrap;
+            transition: all 0.2s;
+        }
+        
+        .category-btn.active {
+            background-color: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        
+        .shop-items {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+        
+        .shop-item {
+            background-color: white;
+            border-radius: var(--radius);
+            padding: 20px;
+            box-shadow: var(--shadow);
+            text-align: center;
+            transition: all 0.2s;
+        }
+        
+        .shop-item:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .shop-item.locked {
+            opacity: 0.7;
+            filter: grayscale(0.5);
+        }
+        
+        .item-image {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin: 0 auto 12px;
+            border: 3px solid var(--border);
+            background-color: var(--surface);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+        }
+        
+        .item-image.owned {
+            border-color: var(--success);
+        }
+        
+        .item-name {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text);
+        }
+        
+        .item-price {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 12px;
+        }
+        
+        .item-action {
+            width: 100%;
+            padding: 10px;
+            border-radius: var(--radius-sm);
+            border: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        
+        .item-action.buy {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .item-action.owned {
+            background-color: var(--success);
+            color: white;
+        }
+        
+        .item-action.locked {
+            background-color: var(--text-light);
+            color: white;
+        }
+        
+        /* AVATAR SELECTION */
+        .avatar-selection {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-top: 20px;
+        }
+        
+        .avatar-option {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            padding: 12px;
+            border-radius: var(--radius);
+            border: 2px solid var(--border);
+            background-color: white;
+            transition: all 0.2s;
+        }
+        
+        .avatar-option.selected {
+            border-color: var(--primary);
+            background-color: var(--primary-light);
+        }
+        
+        .avatar-option:active {
+            transform: scale(0.95);
+        }
+        
+        .avatar-image {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            object-fit: cover;
+            background-color: var(--surface);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+        
+        .avatar-name {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text);
+        }
+        
+        /* ACHIEVEMENTS SCREEN */
+        .achievements-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+        }
+        
+        .achievement-card {
+            background-color: white;
+            border-radius: var(--radius);
+            padding: 20px;
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        
+        .achievement-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: white;
+            flex-shrink: 0;
+        }
+        
+        .achievement-icon.locked {
+            background-color: var(--text-light);
+        }
+        
+        .achievement-icon.unlocked {
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%);
+        }
+        
+        .achievement-info {
+            flex: 1;
+        }
+        
+        .achievement-name {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 4px;
+            color: var(--text);
+        }
+        
+        .achievement-description {
+            font-size: 14px;
+            color: var(--text-light);
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+        
+        .achievement-progress {
+            height: 6px;
+            background-color: var(--border);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        
+        .achievement-progress-fill {
+            height: 100%;
+            background-color: var(--primary);
+            border-radius: 3px;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        /* HISTORY SCREEN */
+        .history-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+        
+        .history-day {
+            background-color: var(--surface);
+            border-radius: var(--radius);
+            padding: 16px;
+            margin-bottom: 8px;
+        }
+        
+        .day-header {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: var(--text);
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .history-item {
+            background-color: white;
+            border-radius: var(--radius-sm);
+            padding: 16px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+        
+        .history-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: var(--primary-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+        
+        .history-details {
+            flex: 1;
+        }
+        
+        .history-action {
+            font-size: 15px;
+            font-weight: 500;
+            margin-bottom: 4px;
+            color: var(--text);
+        }
+        
+        .history-time {
+            font-size: 13px;
+            color: var(--text-light);
+        }
+        
+        .history-points {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        
+        /* ECOBOT SCREEN */
+        .chat-container {
+            height: calc(100vh - var(--header-height) - var(--nav-height) - 40px);
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        .message {
+            max-width: 80%;
+            padding: 12px 16px;
+            border-radius: 18px;
+            line-height: 1.4;
+            position: relative;
+            animation: messageAppear 0.3s ease;
+        }
+        
+        @keyframes messageAppear {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .message.user {
+            align-self: flex-end;
+            background-color: var(--primary);
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+        
+        .message.bot {
+            align-self: flex-start;
+            background-color: var(--surface);
+            color: var(--text);
+            border-bottom-left-radius: 4px;
+        }
+        
+        .chat-input-container {
+            padding: 16px;
+            border-top: 1px solid var(--border);
+            background-color: white;
+            display: flex;
+            gap: 12px;
+        }
+        
+        .chat-input {
+            flex: 1;
+            padding: 14px 16px;
+            border-radius: 24px;
+            border: 1px solid var(--border);
+            font-size: 16px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        
+        .chat-input:focus {
+            border-color: var(--primary);
+        }
+        
+        .send-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            transition: all 0.2s;
+        }
+        
+        .send-btn:active {
+            background-color: var(--primary-dark);
+            transform: scale(0.95);
+        }
+        
+        /* LOGIN SCREEN */
+        .login-screen {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 24px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+        }
+        
+        .login-logo {
+            font-size: 48px;
+            margin-bottom: 20px;
+        }
+        
+        .login-title {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            text-align: center;
+        }
+        
+        .login-subtitle {
+            font-size: 16px;
+            opacity: 0.9;
+            margin-bottom: 40px;
+            text-align: center;
+        }
+        
+        .login-form {
+            width: 100%;
+            max-width: 400px;
+            background-color: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: var(--radius);
+            padding: 32px 24px;
+            box-shadow: var(--shadow);
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-label {
+            display: block;
+            font-size: 14px;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 16px;
+            border-radius: var(--radius-sm);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background-color: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 16px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        
+        .form-input:focus {
+            border-color: white;
+        }
+        
+        .form-input::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+        
+        .form-error {
+            color: var(--accent);
+            font-size: 14px;
+            margin-top: 8px;
+            display: none;
+        }
+        
+        .login-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 32px;
+        }
+        
+        .btn-login {
+            background-color: white;
+            color: var(--primary);
+        }
+        
+        .btn-register {
+            background-color: transparent;
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        /* NOTIFICATION */
+        .notification {
+            position: fixed;
+            top: 80px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-20px);
+            background-color: white;
+            color: var(--text);
+            padding: 16px 20px;
+            border-radius: var(--radius);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            max-width: 90%;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s ease;
+        }
+        
+        .notification.show {
+            opacity: 1;
+            pointer-events: all;
+            transform: translateX(-50%) translateY(0);
+        }
+        
+        .notification-icon {
+            font-size: 24px;
+            color: var(--primary);
+        }
+        
+        .notification-content {
+            flex: 1;
+        }
+        
+        .notification-title {
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        
+        .notification-message {
+            font-size: 14px;
+            color: var(--text-light);
+        }
+        
+        /* UTILITIES */
+        .hidden {
+            display: none !important;
+        }
+        
+        /* RESPONSIVE ADJUSTMENTS */
+        @media (min-width: 768px) {
+            .quick-actions {
+                grid-template-columns: repeat(4, 1fr);
+            }
+            
+            .shop-items {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            
+            .avatar-selection {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+        
+        /* LOADING */
+        .loading {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--background);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            transition: opacity 0.5s ease;
+        }
+        
+        .loading.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+        
+        .loading-spinner {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: 4px solid var(--primary-light);
+            border-top-color: var(--primary);
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .loading-text {
+            font-size: 18px;
+            color: var(--text);
+            font-weight: 500;
+        }
+        
+        /* PROFILE SCREEN */
+        .profile-screen {
+            padding: 20px;
+        }
+        
+        .profile-avatar-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 32px;
+        }
+        
+        .profile-avatar-large {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 5px solid var(--primary);
+            background-color: var(--primary-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 48px;
+            font-weight: bold;
+        }
+        
+        .profile-change-avatar {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: var(--radius-sm);
+            font-size: 14px;
+            font-weight: 500;
+            transition: background-color 0.2s;
+        }
+        
+        .profile-change-avatar:active {
+            background-color: var(--primary-dark);
+        }
+        
+        .profile-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+        
+        .stat-card {
+            background-color: var(--surface);
+            border-radius: var(--radius);
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 4px;
+        }
+        
+        .stat-label {
+            font-size: 14px;
+            color: var(--text-light);
+        }
+        
+        .profile-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <!-- LOADING SCREEN -->
+        <div class="loading" id="loading">
+            <div class="loading-spinner"></div>
+            <div class="loading-text">Đang tải EcoLearn...</div>
+        </div>
+        
+        <!-- LOGIN SCREEN -->
+        <div class="screen active" id="login-screen">
+            <div class="login-screen">
+                <div class="login-logo">
+                    <i class="fas fa-leaf"></i>
+                </div>
+                <h1 class="login-title">EcoLearn</h1>
+                <p class="login-subtitle">Học tập xanh - Tích lũy điểm xanh</p>
+                
+                <div class="login-form" id="login-form">
+                    <div class="form-group">
+                        <label class="form-label">Tên đăng nhập</label>
+                        <input type="text" class="form-input" id="login-username" placeholder="Nhập tên đăng nhập">
+                        <div class="form-error" id="username-error">Tên đăng nhập phải có ít nhất 3 ký tự</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Mật khẩu</label>
+                        <input type="password" class="form-input" id="login-password" placeholder="Nhập mật khẩu">
+                        <div class="form-error" id="password-error">Mật khẩu phải có ít nhất 6 ký tự</div>
+                    </div>
+                    
+                    <div class="login-buttons">
+                        <button class="btn btn-login" id="btn-login">Đăng nhập</button>
+                        <button class="btn btn-register" id="btn-show-register">Tạo tài khoản mới</button>
+                    </div>
+                </div>
+                
+                <div class="login-form hidden" id="register-form">
+                    <div class="form-group">
+                        <label class="form-label">Tên đăng nhập</label>
+                        <input type="text" class="form-input" id="register-username" placeholder="Tên đăng nhập (3-20 ký tự)">
+                        <div class="form-error" id="register-username-error"></div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Mật khẩu</label>
+                        <input type="password" class="form-input" id="register-password" placeholder="Mật khẩu (ít nhất 6 ký tự)">
+                        <div class="form-error" id="register-password-error"></div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Xác nhận mật khẩu</label>
+                        <input type="password" class="form-input" id="register-confirm" placeholder="Nhập lại mật khẩu">
+                        <div class="form-error" id="register-confirm-error"></div>
+                    </div>
+                    
+                    <div class="login-buttons">
+                        <button class="btn btn-login" id="btn-register">Đăng ký</button>
+                        <button class="btn btn-register" id="btn-back-login">Quay lại đăng nhập</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- AVATAR SELECTION SCREEN (after registration) -->
+        <div class="screen hidden" id="avatar-selection-screen">
+            <div class="app-header">
+                <div class="header-title">
+                    <i class="fas fa-user-circle"></i>
+                    <span>Chọn Avatar</span>
+                </div>
+            </div>
+            
+            <div class="content">
+                <h2 class="section-title">Chọn avatar của bạn</h2>
+                <p style="color: var(--text-light); margin-bottom: 20px;">Avatar sẽ đại diện cho bạn trong EcoLearn</p>
+                
+                <div class="avatar-selection" id="avatar-selection">
+                    <!-- Avatars will be loaded here -->
+                </div>
+                
+                <div style="margin-top: 32px;">
+                    <button class="btn btn-primary btn-full" id="btn-confirm-avatar">
+                        <i class="fas fa-check"></i> Xác nhận Avatar
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- MAIN APP SCREENS -->
+        <div class="screen hidden" id="dashboard-screen">
+            <div class="app-header">
+                <div class="header-title">
+                    <i class="fas fa-leaf"></i>
+                    <span>EcoLearn</span>
+                </div>
+                <div class="header-actions">
+                    <button class="header-action" id="btn-notifications">
+                        <i class="far fa-bell"></i>
+                    </button>
+                    <div class="user-avatar" id="header-avatar">U</div>
+                </div>
+            </div>
+            
+            <div class="content">
+                <div class="user-card">
+                    <div class="user-info">
+                        <div class="user-avatar-large" id="dashboard-avatar">U</div>
+                        <div class="user-details">
+                            <div class="user-name" id="dashboard-username">Người dùng</div>
+                            <div class="user-level" id="dashboard-level">Cấp: Mới bắt đầu</div>
+                        </div>
+                    </div>
+                    
+                    <div class="green-points-card">
+                        <div class="points-label">Điểm Xanh tích lũy</div>
+                        <div class="points-value">
+                            <span id="dashboard-points">0</span>
+                            <i class="fas fa-seedling points-icon"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <h2 class="section-title">Hoạt động nhanh</h2>
+                <div class="quick-actions">
+                    <div class="action-btn" id="action-lessons">
+                        <i class="fas fa-book-open action-icon"></i>
+                        <span class="action-label">Bài học</span>
+                    </div>
+                    <div class="action-btn" id="action-quiz">
+                        <i class="fas fa-question-circle action-icon"></i>
+                        <span class="action-label">Kiểm tra</span>
+                    </div>
+                    <div class="action-btn" id="action-shop">
+                        <i class="fas fa-store action-icon"></i>
+                        <span class="action-label">Cửa hàng</span>
+                    </div>
+                    <div class="action-btn" id="action-ecobot">
+                        <i class="fas fa-robot action-icon"></i>
+                        <span class="action-label">EcoBot</span>
+                    </div>
+                </div>
+                
+                <div class="lesson-progress">
+                    <div class="progress-header">
+                        <h2 class="section-title">Tiến độ học tập</h2>
+                        <span id="progress-percent">0%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-fill"></div>
+                    </div>
+                    <div class="progress-text">
+                        <span>Đã hoàn thành: <span id="completed-lessons">0</span>/<span id="total-lessons">10</span> bài</span>
+                        <span id="next-lesson">Bài tiếp theo: Khái niệm xanh</span>
+                    </div>
+                </div>
+                
+                <h2 class="section-title">Thành tích gần đây</h2>
+                <div class="achievements-container" id="recent-achievements">
+                    <!-- Recent achievements will be loaded here -->
+                </div>
+            </div>
+            
+            <div class="app-nav">
+                <a href="#" class="nav-item active" data-screen="dashboard">
+                    <i class="fas fa-home nav-icon"></i>
+                    <span class="nav-label">Trang chủ</span>
+                </a>
+                <a href="#" class="nav-item" data-screen="lessons">
+                    <i class="fas fa-book nav-icon"></i>
+                    <span class="nav-label">Bài học</span>
+                    <span class="nav-badge hidden" id="new-lessons-badge">1</span>
+                </a>
+                <a href="#" class="nav-item" data-screen="shop">
+                    <i class="fas fa-store nav-icon"></i>
+                    <span class="nav-label">Cửa hàng</span>
+                </a>
+                <a href="#" class="nav-item" data-screen="achievements">
+                    <i class="fas fa-trophy nav-icon"></i>
+                    <span class="nav-label">Thành tích</span>
+                </a>
+                <a href="#" class="nav-item" data-screen="history">
+                    <i class="fas fa-history nav-icon"></i>
+                    <span class="nav-label">Lịch sử</span>
+                </a>
+            </div>
+        </div>
+        
+        <!-- LESSONS SCREEN -->
+        <div class="screen hidden" id="lessons-screen">
+            <div class="app-header">
+                <button class="header-action" id="back-from-lessons">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <div class="header-title">
+                    <i class="fas fa-book"></i>
+                    <span>Bài học</span>
+                </div>
+                <div class="header-actions">
+                    <button class="header-action" id="btn-refresh-lessons">
+                        <i class="fas fa-sync-alt"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="content">
+                <h2 class="section-title">Chương trình học tập xanh</h2>
+                <p style="color: var(--text-light); margin-bottom: 20px;">Hoàn thành bài học để tích lũy điểm xanh và mở khóa thành tích!</p>
+                
+                <div class="lessons-container" id="lessons-list">
+                    <!-- Lessons will be dynamically loaded here -->
+                </div>
+            </div>
+        </div>
+        
+        <!-- LESSON DETAIL SCREEN -->
+        <div class="screen hidden" id="lesson-detail-screen">
+            <div class="app-header">
+                <button class="header-action" id="back-from-lesson-detail">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <div class="header-title">
+                    <i class="fas fa-book-open"></i>
+                    <span id="lesson-detail-header">Bài học</span>
+                </div>
+                <div class="header-actions">
+                    <div class="points-value" style="color: white; font-size: 16px;">
+                        <span id="lesson-reward">+0</span>
+                        <i class="fas fa-seedling"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="lesson-detail-content" id="lesson-detail-content">
+                <!-- Lesson content will be dynamically loaded here -->
+            </div>
+            
+            <div class="content">
+                <div class="lesson-detail-actions">
+                    <button class="btn btn-secondary btn-full" id="btn-mark-as-read">
+                        <i class="fas fa-check-circle"></i> Đánh dấu đã đọc
+                    </button>
+                    <button class="btn btn-primary btn-full" id="btn-start-quiz">
+                        <i class="fas fa-play-circle"></i> Làm bài kiểm tra
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- QUIZ SCREEN -->
+        <div class="screen hidden" id="quiz-screen">
+            <div class="app-header">
+                <button class="header-action" id="back-from-quiz">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <div class="header-title">
+                    <i class="fas fa-question-circle"></i>
+                    <span id="quiz-header-title">Kiểm tra</span>
+                </div>
+                <div class="header-actions">
+                    <div class="quiz-timer">
+                        <i class="fas fa-clock"></i>
+                        <span id="quiz-timer">10:00</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="content">
+                <div class="quiz-header">
+                    <div class="quiz-title" id="quiz-title">Bài kiểm tra</div>
+                    <div class="quiz-progress">
+                        <div class="question-counter">Câu <span id="current-question">1</span>/<span id="total-questions">5</span></div>
+                        <div class="points-value" style="font-size: 16px;">
+                            <span id="quiz-points-reward">+0</span>
+                            <i class="fas fa-seedling"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="question-card">
+                    <div class="question-text" id="question-text">
+                        Câu hỏi sẽ được tải ở đây...
+                    </div>
+                    
+                    <div class="options-container" id="options-container">
+                        <!-- Options will be dynamically loaded -->
+                    </div>
+                    
+                    <div class="quiz-controls">
+                        <button class="btn btn-secondary" id="btn-prev-question" disabled>
+                            <i class="fas fa-arrow-left"></i> Câu trước
+                        </button>
+                        <button class="btn btn-primary" id="btn-next-question">
+                            Câu tiếp theo <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- QUIZ RESULT SCREEN -->
+        <div class="screen hidden" id="quiz-result-screen">
+            <div class="app-header">
+                <button class="header-action" id="back-from-quiz-result">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <div class="header-title">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Kết quả</span>
+                </div>
+                <div class="header-actions">
+                    <button class="header-action" id="btn-share-result">
+                        <i class="fas fa-share-alt"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="quiz-result">
+                <div class="result-icon success" id="result-icon">
+                    <i class="fas fa-trophy"></i>
+                </div>
+                <div class="result-title" id="result-title">Hoàn thành bài kiểm tra!</div>
+                <div class="result-score" id="result-score">0%</div>
+                <div class="result-details" id="result-details">
+                    Bạn đã trả lời đúng <span id="correct-answers">0</span>/<span id="total-answers">0</span> câu hỏi
+                </div>
+                
+                <div class="result-reward">
+                    <i class="fas fa-seedling"></i>
+                    <span>Nhận được: <span id="result-points-earned">0</span> điểm xanh</span>
+                </div>
+                
+                <div class="result-actions">
+                    <button class="btn btn-primary" id="btn-continue-learning">
+                        <i class="fas fa-book"></i> Tiếp tục học tập
+                    </button>
+                    <button class="btn btn-secondary" id="btn-review-quiz">
+                        <i class="fas fa-redo"></i> Xem lại đáp án
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- SHOP SCREEN -->
+        <div class="screen hidden" id="shop-screen">
+            <div class="app-header">
+                <button class="header-action" id="back-from-shop">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <div class="header-title">
+                    <i class="fas fa-store"></i>
+                    <span>Cửa hàng</span>
+                </div>
+                <div class="header-actions">
+                    <div class="points-value" style="color: white; font-size: 18px;">
+                        <span id="shop-points">0</span>
+                        <i class="fas fa-seedling"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="content">
+                <div class="shop-categories" id="shop-categories">
+                    <!-- Categories will be dynamically loaded -->
+                </div>
+                
+                <div class="shop-items" id="shop-items">
+                    <!-- Shop items will be dynamically loaded -->
+                </div>
+            </div>
+        </div>
+        
+        <!-- ACHIEVEMENTS SCREEN -->
+        <div class="screen hidden" id="achievements-screen">
+            <div class="app-header">
+                <button class="header-action" id="back-from-achievements">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <div class="header-title">
+                    <i class="fas fa-trophy"></i>
+                    <span>Thành tích</span>
+                </div>
+                <div class="header-actions">
+                    <button class="header-action" id="btn-achievements-info">
+                        <i class="fas fa-info-circle"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="content">
+                <div class="user-card" style="margin-bottom: 24px;">
+                    <div class="user-info">
+                        <div class="user-details">
+                            <div class="user-name" id="achievements-username">Người dùng</div>
+                            <div class="user-level">Tổng thành tích: <span id="total-achievements">0</span>/<span id="max-achievements">12</span></div>
+                        </div>
+                        <div class="points-value">
+                            <span id="achievements-points">0</span>
+                            <i class="fas fa-seedling points-icon"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <h2 class="section-title">Thành tích của bạn</h2>
+                <div class="achievements-container" id="achievements-list">
+                    <!-- Achievements will be dynamically loaded -->
+                </div>
+            </div>
+        </div>
+        
+        <!-- HISTORY SCREEN -->
+        <div class="screen hidden" id="history-screen">
+            <div class="app-header">
+                <button class="header-action" id="back-from-history">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <div class="header-title">
+                    <i class="fas fa-history"></i>
+                    <span>Lịch sử hoạt động</span>
+                </div>
+                <div class="header-actions">
+                    <button class="header-action" id="btn-clear-history">
+                        <i class="fas fa-trash-alt"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="content">
+                <div class="history-container" id="history-list">
+                    <!-- History will be dynamically loaded -->
+                </div>
+            </div>
+        </div>
+        
+        <!-- ECOBOT SCREEN -->
+        <div class="screen hidden" id="ecobot-screen">
+            <div class="app-header">
+                <button class="header-action" id="back-from-ecobot">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <div class="header-title">
+                    <i class="fas fa-robot"></i>
+                    <span>EcoBot Hỗ trợ</span>
+                </div>
+                <div class="header-actions">
+                    <button class="header-action" id="btn-clear-chat">
+                        <i class="fas fa-eraser"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="chat-container">
+                <div class="chat-messages" id="chat-messages">
+                    <div class="message bot">
+                        Xin chào! Tôi là EcoBot, trợ lý ảo của EcoLearn. Tôi có thể giúp bạn tìm hiểu về môi trường, hướng dẫn sử dụng app và trả lời các câu hỏi liên quan đến học tập xanh!
+                    </div>
+                </div>
+                
+                <div class="chat-input-container">
+                    <input type="text" class="chat-input" id="chat-input" placeholder="Nhập câu hỏi của bạn...">
+                    <button class="send-btn" id="send-message">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- PROFILE SCREEN -->
+        <div class="screen hidden" id="profile-screen">
+            <div class="app-header">
+                <button class="header-action" id="back-from-profile">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <div class="header-title">
+                    <i class="fas fa-user"></i>
+                    <span>Hồ sơ</span>
+                </div>
+                <div class="header-actions">
+                    <button class="header-action" id="btn-logout">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="profile-screen">
+                <div class="profile-avatar-section">
+                    <div class="profile-avatar-large" id="profile-avatar">U</div>
+                    <button class="profile-change-avatar" id="btn-change-avatar">
+                        <i class="fas fa-camera"></i> Đổi Avatar
+                    </button>
+                </div>
+                
+                <div class="profile-stats">
+                    <div class="stat-card">
+                        <div class="stat-value" id="profile-points">0</div>
+                        <div class="stat-label">Điểm Xanh</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="profile-lessons">0</div>
+                        <div class="stat-label">Bài đã học</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="profile-achievements">0</div>
+                        <div class="stat-label">Thành tích</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="profile-streak">1</div>
+                        <div class="stat-label">Ngày liên tiếp</div>
+                    </div>
+                </div>
+                
+                <h2 class="section-title">Thông tin cá nhân</h2>
+                <div style="background-color: var(--surface); border-radius: var(--radius); padding: 20px; margin-bottom: 24px;">
+                    <div style="margin-bottom: 16px;">
+                        <div style="font-size: 12px; color: var(--text-light); margin-bottom: 4px;">Tên đăng nhập</div>
+                        <div style="font-size: 16px; font-weight: 500;" id="profile-username">username</div>
+                    </div>
+                    <div style="margin-bottom: 16px;">
+                        <div style="font-size: 12px; color: var(--text-light); margin-bottom: 4px;">Cấp độ</div>
+                        <div style="font-size: 16px; font-weight: 500;" id="profile-level">Mới bắt đầu</div>
+                    </div>
+                    <div>
+                        <div style="font-size: 12px; color: var(--text-light); margin-bottom: 4px;">Ngày tham gia</div>
+                        <div style="font-size: 16px; font-weight: 500;" id="profile-join-date">Hôm nay</div>
+                    </div>
+                </div>
+                
+                <h2 class="section-title">Tài khoản</h2>
+                <div class="profile-actions">
+                    <button class="btn btn-secondary" id="btn-change-password">
+                        <i class="fas fa-key"></i> Đổi mật khẩu
+                    </button>
+                    <button class="btn btn-secondary" id="btn-export-data">
+                        <i class="fas fa-download"></i> Xuất dữ liệu
+                    </button>
+                    <button class="btn btn-secondary" id="btn-privacy">
+                        <i class="fas fa-shield-alt"></i> Quyền riêng tư
+                    </button>
+                    <button class="btn" style="background-color: var(--danger); color: white;" id="btn-delete-account">
+                        <i class="fas fa-trash"></i> Xóa tài khoản
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- NOTIFICATION -->
+        <div class="notification hidden" id="notification">
+            <i class="fas fa-seedling notification-icon"></i>
+            <div class="notification-content">
+                <div class="notification-title" id="notification-title">Thông báo</div>
+                <div class="notification-message" id="notification-message">Đây là thông báo mẫu</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ====================
+        // STATE MANAGEMENT
+        // ====================
+        const AppState = {
+            // Current user data
+            currentUser: null,
+            
+            // All users data
+            users: {},
+            
+            // Available avatars (using emoji or initials)
+            avatars: [
+                { id: 1, name: "Cây Xanh", emoji: "🌱", color: "#4CAF50" },
+                { id: 2, name: "Trái Đất", emoji: "🌍", color: "#2196F3" },
+                { id: 3, name: "Mặt Trời", emoji: "☀️", color: "#FF9800" },
+                { id: 4, name: "Giọt Nước", emoji: "💧", color: "#03A9F4" },
+                { id: 5, name: "Ngọn Núi", emoji: "⛰️", color: "#795548" },
+                { id: 6, name: "Hoa Cúc", emoji: "🌼", color: "#FFD600" },
+                { id: 7, name: "Chim Cánh Cụt", emoji: "🐧", color: "#000000" },
+                { id: 8, name: "Cá Heo", emoji: "🐬", color: "#00BCD4" }
+            ],
+            
+            // 10 BÀI HỌC CHI TIẾT với lý thuyết 500-600 chữ
+            lessons: [
+                {
+                    id: 1,
+                    title: "Khái niệm cơ bản về môi trường",
+                    description: "Tìm hiểu các khái niệm cơ bản về môi trường, hệ sinh thái và cân bằng sinh thái.",
+                    duration: "10 phút",
+                    reward: 20,
+                    status: "unlocked",
+                    category: "basics",
+                    content: `
+                        <p>Môi trường là tổng hợp các yếu tố tự nhiên và xã hội bao quanh con người, có ảnh hưởng đến đời sống, sản xuất, sự tồn tại và phát triển của con người và sinh vật. Môi trường bao gồm các thành phần chính: không khí, nước, đất, sinh vật, các yếu tố xã hội và các công trình nhân tạo.</p>
+                        
+                        <p>Hệ sinh thái là một hệ thống hoàn chỉnh bao gồm quần xã sinh vật và môi trường sống của chúng. Trong hệ sinh thái, các sinh vật tương tác với nhau và với môi trường để tạo thành một chu trình vật chất và năng lượng. Mỗi hệ sinh thái đều có cấu trúc và chức năng riêng, bao gồm các thành phần: sinh vật sản xuất (thực vật), sinh vật tiêu thụ (động vật) và sinh vật phân giải (vi khuẩn, nấm).</p>
+                        
+                        <p>Cân bằng sinh thái là trạng thái ổn định tự nhiên của hệ sinh thái, trong đó có sự cân bằng giữa các thành phần và các quá trình trong hệ. Khi cân bằng sinh thái được duy trì, hệ sinh thái có khả năng tự điều chỉnh và phục hồi sau các tác động. Tuy nhiên, khi con người can thiệp quá mức vào tự nhiên, cân bằng sinh thái có thể bị phá vỡ, dẫn đến các hậu quả nghiêm trọng như biến đổi khí hậu, suy giảm đa dạng sinh học và ô nhiễm môi trường.</p>
+                        
+                        <p>Bảo vệ môi trường là trách nhiệm của mỗi cá nhân và toàn xã hội. Chúng ta cần nhận thức rõ về tầm quan trọng của môi trường và thực hiện các biện pháp bảo vệ như: tiết kiệm tài nguyên, giảm thiểu rác thải, sử dụng năng lượng tái tạo và bảo tồn đa dạng sinh học.</p>
+                    `,
+                    quiz: {
+                        id: 1,
+                        title: "Kiểm tra: Khái niệm cơ bản về môi trường",
+                        questions: [
+                            {
+                                id: 1,
+                                text: "Môi trường KHÔNG bao gồm thành phần nào sau đây?",
+                                options: ["Không khí và nước", "Đất và sinh vật", "Công trình nhân tạo", "Các hành tinh trong hệ Mặt Trời"],
+                                correct: 3,
+                                explanation: "Môi trường chỉ bao gồm các yếu tố trên Trái Đất có ảnh hưởng trực tiếp đến sự sống."
+                            },
+                            {
+                                id: 2,
+                                text: "Thành phần nào đóng vai trò là sinh vật sản xuất trong hệ sinh thái?",
+                                options: ["Động vật ăn cỏ", "Thực vật", "Vi khuẩn phân giải", "Động vật ăn thịt"],
+                                correct: 1,
+                                explanation: "Thực vật là sinh vật sản xuất vì chúng có khả năng quang hợp, tạo ra chất hữu cơ từ chất vô cơ."
+                            },
+                            {
+                                id: 3,
+                                text: "Cân bằng sinh thái bị phá vỡ chủ yếu do nguyên nhân nào?",
+                                options: ["Hoạt động của tự nhiên", "Sự can thiệp quá mức của con người", "Chu kỳ tự nhiên của Trái Đất", "Ảnh hưởng từ Mặt Trời"],
+                                correct: 1,
+                                explanation: "Con người là tác nhân chính phá vỡ cân bằng sinh thái thông qua các hoạt động công nghiệp, phá rừng, ô nhiễm môi trường."
+                            },
+                            {
+                                id: 4,
+                                text: "Biện pháp nào HIỆU QUẢ NHẤT để bảo vệ môi trường?",
+                                options: ["Chỉ tập trung vào xử lý ô nhiễm", "Kết hợp nhiều biện pháp đồng bộ", "Chờ đợi công nghệ mới", "Di dời đến nơi khác"],
+                                correct: 1,
+                                explanation: "Bảo vệ môi trường cần sự kết hợp đồng bộ nhiều biện pháp từ cá nhân đến xã hội, từ phòng ngừa đến xử lý."
+                            },
+                            {
+                                id: 5,
+                                text: "Khi cân bằng sinh thái bị phá vỡ, hệ sinh thái sẽ thế nào?",
+                                options: ["Tự phục hồi ngay lập tức", "Mất khả năng tự điều chỉnh", "Phát triển mạnh hơn", "Không thay đổi gì"],
+                                correct: 1,
+                                explanation: "Cân bằng sinh thái bị phá vỡ khiến hệ sinh thái mất khả năng tự điều chỉnh, cần có sự can thiệp để phục hồi."
+                            }
+                        ],
+                        reward: 30,
+                        timeLimit: 600
+                    }
+                },
+                {
+                    id: 2,
+                    title: "Biến đổi khí hậu và nguyên nhân",
+                    description: "Khám phá hiện tượng biến đổi khí hậu, nguyên nhân và tác động của nó.",
+                    duration: "15 phút",
+                    reward: 30,
+                    status: "locked",
+                    category: "climate",
+                    content: `
+                        <p>Biến đổi khí hậu là sự thay đổi lâu dài của các mô hình thời tiết trên Trái Đất, bao gồm sự nóng lên toàn cầu, thay đổi lượng mưa, tần suất và cường độ của các hiện tượng thời tiết cực đoan. Hiện tượng này chủ yếu do hoạt động của con người gây ra, đặc biệt là việc đốt nhiên liệu hóa thạch, phá rừng và các hoạt động công nghiệp.</p>
+                        
+                        <p>Nguyên nhân chính của biến đổi khí hậu là sự gia tăng nồng độ khí nhà kính trong khí quyển, bao gồm carbon dioxide (CO2), methane (CH4), nitrous oxide (N2O) và các khí fluor. Các khí này giữ nhiệt từ Mặt Trời, tạo ra hiệu ứng nhà kính. Khi nồng độ khí nhà kính tăng lên, nhiệt độ Trái Đất cũng tăng theo, dẫn đến hiện tượng nóng lên toàn cầu.</p>
+                        
+                        <p>Tác động của biến đổi khí hậu rất nghiêm trọng và đa dạng: mực nước biển dâng cao do băng tan, thời tiết cực đoan gia tăng (bão, lũ lụt, hạn hán), suy giảm đa dạng sinh học, ảnh hưởng đến sản xuất nông nghiệp và an ninh lương thực, tác động đến sức khỏe con người và hệ sinh thái. Các khu vực ven biển, đảo nhỏ và vùng khô hạn là những nơi chịu ảnh hưởng nặng nề nhất.</p>
+                        
+                        <p>Để giảm thiểu biến đổi khí hậu, cần thực hiện đồng bộ nhiều giải pháp: chuyển đổi sang năng lượng tái tạo, tiết kiệm năng lượng, trồng và bảo vệ rừng, phát triển nông nghiệp bền vững, và nâng cao nhận thức cộng đồng. Các hiệp định quốc tế như Paris Agreement đặt mục tiêu giới hạn mức tăng nhiệt độ toàn cầu dưới 2°C so với thời kỳ tiền công nghiệp.</p>
+                    `,
+                    quiz: {
+                        id: 2,
+                        title: "Kiểm tra: Biến đổi khí hậu",
+                        questions: [
+                            {
+                                id: 1,
+                                text: "Khí nhà kính nào có khả năng giữ nhiệt MẠNH NHẤT?",
+                                options: ["Carbon dioxide (CO2)", "Methane (CH4)", "Nitrous oxide (N2O)", "Hơi nước (H2O)"],
+                                correct: 1,
+                                explanation: "Methane có khả năng giữ nhiệt gấp 25 lần CO2 trong khoảng thời gian 100 năm."
+                            },
+                            {
+                                id: 2,
+                                text: "Nguyên nhân CHÍNH của biến đổi khí hậu là gì?",
+                                options: ["Hoạt động của núi lửa", "Thay đổi quỹ đạo Trái Đất", "Hoạt động của con người", "Ảnh hưởng từ Mặt Trời"],
+                                correct: 2,
+                                explanation: "Hoạt động của con người, đặc biệt là đốt nhiên liệu hóa thạch, là nguyên nhân chính gây biến đổi khí hậu."
+                            },
+                            {
+                                id: 3,
+                                text: "Hiệp định Paris đặt mục tiêu giới hạn mức tăng nhiệt độ bao nhiêu?",
+                                options: ["Dưới 1°C", "Dưới 2°C", "Dưới 3°C", "Dưới 4°C"],
+                                correct: 1,
+                                explanation: "Hiệp định Paris đặt mục tiêu giới hạn mức tăng nhiệt độ toàn cầu dưới 2°C, nỗ lực đạt 1.5°C so với thời kỳ tiền công nghiệp."
+                            },
+                            {
+                                id: 4,
+                                text: "Tác động nào KHÔNG phải do biến đổi khí hậu?",
+                                options: ["Mực nước biển dâng", "Băng tan ở hai cực", "Tăng cường độ các cơn bão", "Động đất gia tăng"],
+                                correct: 3,
+                                explanation: "Động đất chủ yếu do hoạt động địa chất, không trực tiếp liên quan đến biến đổi khí hậu."
+                            },
+                            {
+                                id: 5,
+                                text: "Biện pháp nào HIỆU QUẢ để giảm thiểu biến đổi khí hậu?",
+                                options: ["Chỉ tập trung vào thích ứng", "Chuyển đổi sang năng lượng tái tạo", "Chờ đợi công nghệ mới", "Di dời dân cư"],
+                                correct: 1,
+                                explanation: "Chuyển đổi sang năng lượng tái tạo là biện pháp then chốt để giảm phát thải khí nhà kính."
+                            }
+                        ],
+                        reward: 40,
+                        timeLimit: 600
+                    }
+                },
+                // 8 more lessons would be here...
+                {
+                    id: 3,
+                    title: "Tái chế và phân loại rác",
+                    description: "Học cách phân loại và tái chế rác thải đúng cách để bảo vệ môi trường.",
+                    duration: "12 phút",
+                    reward: 25,
+                    status: "locked",
+                    category: "recycling",
+                    content: `Nội dung bài học về tái chế...`,
+                    quiz: {
+                        id: 3,
+                        title: "Kiểm tra: Tái chế",
+                        questions: [
+                            {id: 1, text: "Câu hỏi 1", options: ["A", "B", "C", "D"], correct: 0, explanation: "Giải thích"},
+                            {id: 2, text: "Câu hỏi 2", options: ["A", "B", "C", "D"], correct: 1, explanation: "Giải thích"},
+                            {id: 3, text: "Câu hỏi 3", options: ["A", "B", "C", "D"], correct: 2, explanation: "Giải thích"},
+                            {id: 4, text: "Câu hỏi 4", options: ["A", "B", "C", "D"], correct: 3, explanation: "Giải thích"},
+                            {id: 5, text: "Câu hỏi 5", options: ["A", "B", "C", "D"], correct: 0, explanation: "Giải thích"}
+                        ],
+                        reward: 35,
+                        timeLimit: 600
+                    }
+                }
+            ],
+            
+            // Shop items with REAL value
+            shopItems: [
+                { id: 1, name: "Avatar Cây Xanh", type: "avatar", price: 100, emoji: "🌱", owned: false },
+                { id: 2, name: "Avatar Trái Đất", type: "avatar", price: 200, emoji: "🌍", owned: false },
+                { id: 3, name: "Avatar Mặt Trời", type: "avatar", price: 300, emoji: "☀️", owned: false },
+                { id: 4, name: "Huy hiệu Bảo vệ Môi trường", type: "badge", price: 500, emoji: "🛡️", owned: false },
+                { id: 5, name: "Huy hiệu Tái Chế Vàng", type: "badge", price: 800, emoji: "♻️", owned: false },
+                { id: 6, name: "Huy hiệu Năng Lượng Sạch", type: "badge", price: 1000, emoji: "⚡", owned: false },
+                { id: 7, name: "Khung ảnh Xanh Đặc biệt", type: "frame", price: 1500, emoji: "🖼️", owned: false },
+                { id: 8, name: "Chủ đề Rừng Nhiệt Đới", type: "theme", price: 2000, emoji: "🌴", owned: false }
+            ],
+            
+            // Achievements - ALL LOCKED initially
+            achievements: [
+                { id: 1, name: "Bắt đầu hành trình", description: "Đăng ký tài khoản EcoLearn", icon: "🚀", condition: "register", threshold: 1, progress: 0, unlocked: false, reward: 50 },
+                { id: 2, name: "Người học chăm chỉ", description: "Hoàn thành 5 bài học", icon: "📚", condition: "complete_lesson", threshold: 5, progress: 0, unlocked: false, reward: 200 },
+                { id: 3, name: "Nhà thông thái xanh", description: "Hoàn thành tất cả bài học", icon: "🎓", condition: "complete_lesson", threshold: 10, progress: 0, unlocked: false, reward: 500 },
+                { id: 4, name: "Kiểm tra xuất sắc", description: "Đạt điểm tối đa trong một bài kiểm tra", icon: "⭐", condition: "perfect_quiz", threshold: 1, progress: 0, unlocked: false, reward: 100 },
+                { id: 5, name: "Người mua sắm", description: "Mua vật phẩm đầu tiên từ cửa hàng", icon: "🛒", condition: "buy_item", threshold: 1, progress: 0, unlocked: false, reward: 100 },
+                { id: 6, name: "Nhà sưu tầm", description: "Sở hữu 5 vật phẩm trong cửa hàng", icon: "🏆", condition: "buy_item", threshold: 5, progress: 0, unlocked: false, reward: 500 },
+                { id: 7, name: "Tích lũy xanh", description: "Kiếm được 1000 điểm xanh", icon: "💰", condition: "earn_points", threshold: 1000, progress: 0, unlocked: false, reward: 200 },
+                { id: 8, name: "Triệu phú xanh", description: "Kiếm được 5000 điểm xanh", icon: "💎", condition: "earn_points", threshold: 5000, progress: 0, unlocked: false, reward: 1000 }
+            ],
+            
+            // Current lesson being viewed
+            currentLesson: null,
+            
+            // Current quiz state
+            currentQuiz: null,
+            quizAnswers: {},
+            quizTimer: null,
+            quizTimeLeft: 0,
+            currentQuestionIndex: 0,
+            
+            // Quiz result
+            quizResult: null,
+            
+            // Chat history
+            chatHistory: [],
+            
+            // User activity history
+            activityHistory: [],
+            
+            // Current screen
+            currentScreen: 'login',
+            
+            // Selected avatar during registration
+            selectedAvatar: null,
+            
+            // Load state from localStorage
+            loadState: function() {
+                const savedState = localStorage.getItem('ecolearn_state');
+                if (savedState) {
+                    const parsed = JSON.parse(savedState);
+                    this.users = parsed.users || {};
+                    this.chatHistory = parsed.chatHistory || [];
+                    this.activityHistory = parsed.activityHistory || [];
+                    this.shopItems = parsed.shopItems || this.shopItems;
+                    this.achievements = parsed.achievements || this.achievements;
+                    
+                    // Reset lessons status for all users
+                    this.resetLessonsStatus();
+                }
+                
+                // NO DEFAULT USER - users must register
+            },
+            
+            // Save state to localStorage
+            saveState: function() {
+                const stateToSave = {
+                    users: this.users,
+                    chatHistory: this.chatHistory,
+                    activityHistory: this.activityHistory,
+                    shopItems: this.shopItems,
+                    achievements: this.achievements
+                };
+                localStorage.setItem('ecolearn_state', JSON.stringify(stateToSave));
+            },
+            
+            // Reset lessons status to ensure proper unlocking
+            resetLessonsStatus: function() {
+                // Only first lesson is unlocked initially
+                this.lessons.forEach((lesson, index) => {
+                    lesson.status = index === 0 ? "unlocked" : "locked";
+                });
+                
+                // If user exists and has completed lessons, unlock appropriate ones
+                if (this.currentUser) {
+                    const completedCount = this.currentUser.completedLessons.length;
+                    for (let i = 0; i <= completedCount && i < this.lessons.length; i++) {
+                        if (this.lessons[i]) {
+                            this.lessons[i].status = "unlocked";
+                        }
+                    }
+                }
+            },
+            
+            // Add activity to history
+            addActivity: function(action, points = 0) {
+                const activity = {
+                    action,
+                    points,
+                    timestamp: Date.now()
+                };
+                
+                this.activityHistory.unshift(activity);
+                
+                // Limit history to 50 items
+                if (this.activityHistory.length > 50) {
+                    this.activityHistory = this.activityHistory.slice(0, 50);
+                }
+                
+                this.saveState();
+                return activity;
+            },
+            
+            // Add chat message
+            addChatMessage: function(sender, message) {
+                const chatMessage = {
+                    sender,
+                    message,
+                    timestamp: Date.now()
+                };
+                
+                this.chatHistory.push(chatMessage);
+                
+                // Limit chat history to 100 messages
+                if (this.chatHistory.length > 100) {
+                    this.chatHistory = this.chatHistory.slice(-100);
+                }
+                
+                this.saveState();
+                return chatMessage;
+            },
+            
+            // Register new user - NO POINTS INITIALLY
+            registerUser: function(username, password, avatarId) {
+                if (this.users[username]) {
+                    return { success: false, message: 'Tên đăng nhập đã tồn tại' };
+                }
+                
+                const avatar = this.avatars.find(a => a.id === avatarId);
+                
+                this.users[username] = {
+                    username,
+                    password,
+                    greenPoints: 0, // ZERO points initially
+                    level: 'Mới bắt đầu',
+                    avatar: avatar ? avatar.emoji : "🌱",
+                    avatarId: avatarId || 1,
+                    purchasedAvatars: [avatarId || 1],
+                    purchasedBadges: [],
+                    completedLessons: [],
+                    completedQuizzes: [],
+                    achievements: [],
+                    currentTheme: 'default',
+                    joinDate: Date.now(),
+                    lastLogin: Date.now(),
+                    loginStreak: 1,
+                    activityHistory: [
+                        { action: "Đăng ký tài khoản EcoLearn", points: 0, timestamp: Date.now() }
+                    ],
+                    lessonProgress: {}
+                };
+                
+                // Unlock first achievement for registering
+                this.unlockAchievementForUser(username, 1);
+                
+                this.saveState();
+                return { success: true, message: 'Đăng ký thành công' };
+            },
+            
+            // Login user
+            loginUser: function(username, password) {
+                if (!this.users[username]) {
+                    return { success: false, message: 'Tên đăng nhập không tồn tại' };
+                }
+                
+                if (this.users[username].password !== password) {
+                    return { success: false, message: 'Mật khẩu không chính xác' };
+                }
+                
+                this.currentUser = this.users[username];
+                
+                // Update last login and streak
+                const now = Date.now();
+                const lastLogin = this.currentUser.lastLogin || now;
+                const lastLoginDate = new Date(lastLogin);
+                const currentDate = new Date(now);
+                
+                // Check if last login was yesterday
+                const oneDay = 24 * 60 * 60 * 1000;
+                if (currentDate.toDateString() !== lastLoginDate.toDateString()) {
+                    if (now - lastLogin < 2 * oneDay) {
+                        // Login within 2 days, increment streak
+                        this.currentUser.loginStreak = (this.currentUser.loginStreak || 1) + 1;
+                    } else {
+                        // Broken streak, reset to 1
+                        this.currentUser.loginStreak = 1;
+                    }
+                }
+                
+                this.currentUser.lastLogin = now;
+                
+                // Add login activity
+                this.addActivity(`Đăng nhập vào EcoLearn (${username})`, 0);
+                
+                // Save updated user
+                this.users[username] = this.currentUser;
+                this.saveState();
+                
+                return { success: true, message: 'Đăng nhập thành công' };
+            },
+            
+            // Unlock achievement for user
+            unlockAchievementForUser: function(username, achievementId) {
+                const user = this.users[username];
+                if (!user) return false;
+                
+                const achievement = this.achievements.find(a => a.id === achievementId);
+                if (!achievement) return false;
+                
+                // Check if already unlocked
+                if (user.achievements.includes(achievementId)) {
+                    return false;
+                }
+                
+                // Unlock achievement
+                achievement.unlocked = true;
+                achievement.progress = achievement.threshold;
+                
+                // Add to user's achievements
+                user.achievements.push(achievementId);
+                
+                // Award points
+                user.greenPoints += achievement.reward;
+                
+                // Add activity
+                this.addActivity(`Đạt thành tích "${achievement.name}"`, achievement.reward);
+                
+                // Save state
+                this.saveState();
+                
+                return true;
+            },
+            
+            // Mark lesson as read
+            markLessonAsRead: function(lessonId) {
+                if (!this.currentUser) return false;
+                
+                const user = this.currentUser;
+                const lesson = this.lessons.find(l => l.id === lessonId);
+                
+                if (!lesson) return false;
+                
+                // Initialize lesson progress if not exists
+                if (!user.lessonProgress) {
+                    user.lessonProgress = {};
+                }
+                
+                // Mark as read
+                user.lessonProgress[lessonId] = {
+                    read: true,
+                    timestamp: Date.now()
+                };
+                
+                // Update user in storage
+                this.users[user.username] = user;
+                this.saveState();
+                
+                return true;
+            },
+            
+            // Complete a lesson (after passing quiz)
+            completeLesson: function(lessonId, quizScore, pointsEarned) {
+                if (!this.currentUser) return false;
+                
+                const user = this.currentUser;
+                const lesson = this.lessons.find(l => l.id === lessonId);
+                
+                if (!lesson) return false;
+                
+                // Check if already completed
+                if (user.completedLessons.includes(lessonId)) {
+                    return false;
+                }
+                
+                // Add to completed lessons
+                user.completedLessons.push(lessonId);
+                
+                // Award points
+                user.greenPoints += pointsEarned;
+                
+                // Update lesson status
+                lesson.status = 'completed';
+                
+                // Unlock next lesson if exists
+                const nextLesson = this.lessons.find(l => l.id === lessonId + 1);
+                if (nextLesson && nextLesson.status === 'locked') {
+                    nextLesson.status = 'unlocked';
+                }
+                
+                // Record quiz completion
+                user.completedQuizzes.push({
+                    lessonId: lessonId,
+                    quizId: lesson.quiz.id,
+                    score: quizScore,
+                    pointsEarned: pointsEarned,
+                    timestamp: Date.now()
+                });
+                
+                // Add activity
+                this.addActivity(`Hoàn thành bài học: "${lesson.title}" với điểm số ${quizScore}%`, pointsEarned);
+                
+                // Update achievements
+                this.updateAchievements();
+                
+                return true;
+            },
+            
+            // Update achievements based on user progress
+            updateAchievements: function() {
+                if (!this.currentUser) return;
+                
+                const user = this.currentUser;
+                
+                // Check each achievement
+                this.achievements.forEach(achievement => {
+                    if (achievement.unlocked) return;
+                    
+                    let progress = 0;
+                    
+                    switch (achievement.condition) {
+                        case 'register':
+                            // Already handled during registration
+                            break;
+                        case 'complete_lesson':
+                            progress = user.completedLessons.length;
+                            break;
+                        case 'perfect_quiz':
+                            progress = user.completedQuizzes.filter(q => q.score === 100).length;
+                            break;
+                        case 'buy_item':
+                            progress = user.purchasedAvatars.length + user.purchasedBadges.length;
+                            break;
+                        case 'earn_points':
+                            progress = user.greenPoints;
+                            break;
+                    }
+                    
+                    achievement.progress = progress;
+                    
+                    if (progress >= achievement.threshold) {
+                        this.unlockAchievementForUser(user.username, achievement.id);
+                    }
+                });
+            },
+            
+            // Start a quiz
+            startQuiz: function(lessonId) {
+                const lesson = this.lessons.find(l => l.id === lessonId);
+                if (!lesson || !lesson.quiz) return null;
+                
+                this.currentLesson = lesson;
+                this.currentQuiz = lesson.quiz;
+                this.quizAnswers = {};
+                this.currentQuestionIndex = 0;
+                this.quizTimeLeft = lesson.quiz.timeLimit;
+                this.quizResult = null;
+                
+                return lesson.quiz;
+            },
+            
+            // Submit quiz answer
+            submitQuizAnswer: function(questionId, answerIndex) {
+                if (!this.currentQuiz) return false;
+                
+                this.quizAnswers[questionId] = answerIndex;
+                return true;
+            },
+            
+            // Complete quiz
+            completeQuiz: function() {
+                if (!this.currentUser || !this.currentQuiz || !this.currentLesson) return null;
+                
+                const user = this.currentUser;
+                const quiz = this.currentQuiz;
+                
+                // Calculate score
+                let correctAnswers = 0;
+                quiz.questions.forEach(question => {
+                    if (this.quizAnswers[question.id] === question.correct) {
+                        correctAnswers++;
+                    }
+                });
+                
+                const score = Math.round((correctAnswers / quiz.questions.length) * 100);
+                
+                // Calculate points (base reward * percentage)
+                const pointsEarned = Math.round(quiz.reward * (score / 100));
+                
+                // Only complete lesson if score >= 70%
+                if (score >= 70) {
+                    this.completeLesson(this.currentLesson.id, score, pointsEarned);
+                    
+                    // Check for perfect score achievement
+                    if (score === 100) {
+                        this.unlockAchievementForUser(user.username, 4); // Perfect quiz achievement
+                    }
+                } else {
+                    // Still award some points for trying
+                    const tryPoints = Math.round(quiz.reward * 0.1); // Only 10% for trying
+                    user.greenPoints += tryPoints;
+                    this.addActivity(`Làm bài kiểm tra: "${this.currentLesson.title}" nhưng chưa đạt yêu cầu (${score}%)`, tryPoints);
+                }
+                
+                // Save quiz result
+                this.quizResult = {
+                    score,
+                    pointsEarned: score >= 70 ? pointsEarned : Math.round(quiz.reward * 0.1),
+                    correctAnswers,
+                    totalQuestions: quiz.questions.length,
+                    passed: score >= 70
+                };
+                
+                // Update user in storage
+                this.users[user.username] = user;
+                this.saveState();
+                
+                return this.quizResult;
+            },
+            
+            // Buy shop item - uses REAL points
+            buyShopItem: function(itemId) {
+                if (!this.currentUser) return { success: false, message: 'Chưa đăng nhập' };
+                
+                const user = this.currentUser;
+                const item = this.shopItems.find(i => i.id === itemId);
+                
+                if (!item) return { success: false, message: 'Vật phẩm không tồn tại' };
+                
+                // Check if already owned
+                if (item.owned) {
+                    return { success: false, message: 'Bạn đã sở hữu vật phẩm này' };
+                }
+                
+                // Check if user has enough points
+                if (user.greenPoints < item.price) {
+                    return { success: false, message: `Không đủ điểm xanh. Bạn cần ${item.price - user.greenPoints} điểm nữa.` };
+                }
+                
+                // Deduct points
+                user.greenPoints -= item.price;
+                
+                // Mark as owned
+                item.owned = true;
+                
+                // Add to user's collection
+                if (item.type === 'avatar') {
+                    user.purchasedAvatars.push(item.id);
+                } else if (item.type === 'badge') {
+                    user.purchasedBadges.push(item.id);
+                }
+                
+                // Add activity
+                this.addActivity(`Mua vật phẩm "${item.name}" từ cửa hàng`, -item.price);
+                
+                // Update achievements (check for first purchase and collector)
+                this.updateAchievements();
+                
+                return { success: true, message: `Mua thành công! Bạn đã mua ${item.name}.` };
+            },
+            
+            // Change user avatar
+            changeAvatar: function(avatarId) {
+                if (!this.currentUser) return false;
+                
+                const user = this.currentUser;
+                const avatar = this.avatars.find(a => a.id === avatarId);
+                
+                if (!avatar) return false;
+                
+                // Check if user owns this avatar (first avatar is free, others must be purchased)
+                if (avatarId !== 1 && !user.purchasedAvatars.includes(avatarId)) {
+                    return false;
+                }
+                
+                user.avatar = avatar.emoji;
+                user.avatarId = avatarId;
+                
+                // Update user in storage
+                this.users[user.username] = user;
+                this.saveState();
+                
+                return true;
+            }
+        };
+        
+        // ====================
+        // DOM ELEMENTS
+        // ====================
+        const elements = {
+            // Screens
+            screens: {
+                login: document.getElementById('login-screen'),
+                avatarSelection: document.getElementById('avatar-selection-screen'),
+                dashboard: document.getElementById('dashboard-screen'),
+                lessons: document.getElementById('lessons-screen'),
+                lessonDetail: document.getElementById('lesson-detail-screen'),
+                quiz: document.getElementById('quiz-screen'),
+                quizResult: document.getElementById('quiz-result-screen'),
+                shop: document.getElementById('shop-screen'),
+                achievements: document.getElementById('achievements-screen'),
+                history: document.getElementById('history-screen'),
+                ecobot: document.getElementById('ecobot-screen'),
+                profile: document.getElementById('profile-screen')
+            },
+            
+            // Login/Register
+            loginForm: document.getElementById('login-form'),
+            registerForm: document.getElementById('register-form'),
+            loginUsername: document.getElementById('login-username'),
+            loginPassword: document.getElementById('login-password'),
+            btnLogin: document.getElementById('btn-login'),
+            btnShowRegister: document.getElementById('btn-show-register'),
+            btnBackLogin: document.getElementById('btn-back-login'),
+            btnRegister: document.getElementById('btn-register'),
+            registerUsername: document.getElementById('register-username'),
+            registerPassword: document.getElementById('register-password'),
+            registerConfirm: document.getElementById('register-confirm'),
+            
+            // Avatar Selection
+            avatarSelection: document.getElementById('avatar-selection'),
+            btnConfirmAvatar: document.getElementById('btn-confirm-avatar'),
+            
+            // Dashboard
+            dashboardUsername: document.getElementById('dashboard-username'),
+            dashboardLevel: document.getElementById('dashboard-level'),
+            dashboardPoints: document.getElementById('dashboard-points'),
+            dashboardAvatar: document.getElementById('dashboard-avatar'),
+            headerAvatar: document.getElementById('header-avatar'),
+            progressFill: document.getElementById('progress-fill'),
+            progressPercent: document.getElementById('progress-percent'),
+            completedLessons: document.getElementById('completed-lessons'),
+            totalLessons: document.getElementById('total-lessons'),
+            nextLesson: document.getElementById('next-lesson'),
+            recentAchievements: document.getElementById('recent-achievements'),
+            
+            // Quick Actions
+            actionLessons: document.getElementById('action-lessons'),
+            actionQuiz: document.getElementById('action-quiz'),
+            actionShop: document.getElementById('action-shop'),
+            actionEcobot: document.getElementById('action-ecobot'),
+            
+            // Navigation
+            navItems: document.querySelectorAll('.nav-item'),
+            newLessonsBadge: document.getElementById('new-lessons-badge'),
+            
+            // Lessons
+            lessonsList: document.getElementById('lessons-list'),
+            backFromLessons: document.getElementById('back-from-lessons'),
+            
+            // Lesson Detail
+            lessonDetailHeader: document.getElementById('lesson-detail-header'),
+            lessonDetailContent: document.getElementById('lesson-detail-content'),
+            lessonReward: document.getElementById('lesson-reward'),
+            backFromLessonDetail: document.getElementById('back-from-lesson-detail'),
+            btnMarkAsRead: document.getElementById('btn-mark-as-read'),
+            btnStartQuiz: document.getElementById('btn-start-quiz'),
+            
+            // Quiz
+            quizHeaderTitle: document.getElementById('quiz-header-title'),
+            quizTitle: document.getElementById('quiz-title'),
+            currentQuestion: document.getElementById('current-question'),
+            totalQuestions: document.getElementById('total-questions'),
+            quizPointsReward: document.getElementById('quiz-points-reward'),
+            questionText: document.getElementById('question-text'),
+            optionsContainer: document.getElementById('options-container'),
+            btnPrevQuestion: document.getElementById('btn-prev-question'),
+            btnNextQuestion: document.getElementById('btn-next-question'),
+            backFromQuiz: document.getElementById('back-from-quiz'),
+            quizTimer: document.getElementById('quiz-timer'),
+            
+            // Quiz Result
+            resultIcon: document.getElementById('result-icon'),
+            resultTitle: document.getElementById('result-title'),
+            resultScore: document.getElementById('result-score'),
+            resultDetails: document.getElementById('result-details'),
+            resultPointsEarned: document.getElementById('result-points-earned'),
+            correctAnswers: document.getElementById('correct-answers'),
+            totalAnswers: document.getElementById('total-answers'),
+            backFromQuizResult: document.getElementById('back-from-quiz-result'),
+            btnContinueLearning: document.getElementById('btn-continue-learning'),
+            btnReviewQuiz: document.getElementById('btn-review-quiz'),
+            
+            // Shop
+            shopCategories: document.getElementById('shop-categories'),
+            shopItems: document.getElementById('shop-items'),
+            shopPoints: document.getElementById('shop-points'),
+            backFromShop: document.getElementById('back-from-shop'),
+            
+            // Achievements
+            achievementsList: document.getElementById('achievements-list'),
+            achievementsUsername: document.getElementById('achievements-username'),
+            totalAchievements: document.getElementById('total-achievements'),
+            maxAchievements: document.getElementById('max-achievements'),
+            achievementsPoints: document.getElementById('achievements-points'),
+            backFromAchievements: document.getElementById('back-from-achievements'),
+            
+            // History
+            historyList: document.getElementById('history-list'),
+            backFromHistory: document.getElementById('back-from-history'),
+            btnClearHistory: document.getElementById('btn-clear-history'),
+            
+            // EcoBot
+            chatMessages: document.getElementById('chat-messages'),
+            chatInput: document.getElementById('chat-input'),
+            sendMessage: document.getElementById('send-message'),
+            backFromEcobot: document.getElementById('back-from-ecobot'),
+            btnClearChat: document.getElementById('btn-clear-chat'),
+            
+            // Profile
+            backFromProfile: document.getElementById('back-from-profile'),
+            btnLogout: document.getElementById('btn-logout'),
+            profileAvatar: document.getElementById('profile-avatar'),
+            btnChangeAvatar: document.getElementById('btn-change-avatar'),
+            profilePoints: document.getElementById('profile-points'),
+            profileLessons: document.getElementById('profile-lessons'),
+            profileAchievements: document.getElementById('profile-achievements'),
+            profileStreak: document.getElementById('profile-streak'),
+            profileUsername: document.getElementById('profile-username'),
+            profileLevel: document.getElementById('profile-level'),
+            profileJoinDate: document.getElementById('profile-join-date'),
+            btnChangePassword: document.getElementById('btn-change-password'),
+            btnExportData: document.getElementById('btn-export-data'),
+            btnPrivacy: document.getElementById('btn-privacy'),
+            btnDeleteAccount: document.getElementById('btn-delete-account'),
+            
+            // Notification
+            notification: document.getElementById('notification'),
+            notificationTitle: document.getElementById('notification-title'),
+            notificationMessage: document.getElementById('notification-message'),
+            
+            // Loading
+            loading: document.getElementById('loading')
+        };
+        
+        // ====================
+        // UI FUNCTIONS
+        // ====================
+        
+        // Show notification
+        function showNotification(title, message, duration = 3000) {
+            elements.notificationTitle.textContent = title;
+            elements.notificationMessage.textContent = message;
+            
+            elements.notification.classList.add('show');
+            
+            setTimeout(() => {
+                elements.notification.classList.remove('show');
+            }, duration);
+        }
+        
+        // Switch screen with animation
+        function switchScreen(toScreen, fromScreen = null) {
+            // If no fromScreen specified, use current screen
+            if (!fromScreen) {
+                fromScreen = AppState.currentScreen;
+            }
+            
+            // If already on this screen, do nothing
+            if (fromScreen === toScreen) return;
+            
+            // Hide all screens first
+            Object.values(elements.screens).forEach(screen => {
+                screen.classList.add('hidden');
+                screen.classList.remove('active');
+            });
+            
+            // Show target screen
+            elements.screens[toScreen].classList.remove('hidden');
+            
+            // Use setTimeout to ensure CSS transition works
+            setTimeout(() => {
+                elements.screens[toScreen].classList.add('active');
+            }, 10);
+            
+            // Update navigation active state
+            elements.navItems.forEach(item => {
+                if (item.dataset.screen === toScreen) {
+                    item.classList.add('active');
+                } else {
+                    item.classList.remove('active');
+                }
+            });
+            
+            // Update current screen
+            AppState.currentScreen = toScreen;
+            
+            // Load screen-specific data
+            loadScreenData(toScreen);
+        }
+        
+        // Load data for specific screen
+        function loadScreenData(screen) {
+            switch(screen) {
+                case 'dashboard':
+                    loadDashboard();
+                    break;
+                case 'lessons':
+                    loadLessons();
+                    break;
+                case 'lessonDetail':
+                    // Already loaded when opening lesson
+                    break;
+                case 'quiz':
+                    // Already loaded when starting quiz
+                    break;
+                case 'quizResult':
+                    loadQuizResult();
+                    break;
+                case 'shop':
+                    loadShop();
+                    break;
+                case 'achievements':
+                    loadAchievements();
+                    break;
+                case 'history':
+                    loadHistory();
+                    break;
+                case 'ecobot':
+                    loadChat();
+                    break;
+                case 'profile':
+                    loadProfile();
+                    break;
+                case 'avatarSelection':
+                    loadAvatarSelection();
+                    break;
+            }
+        }
+        
+        // Format date for display
+        function formatDate(timestamp) {
+            const date = new Date(timestamp);
+            const now = new Date();
+            const diffMs = now - date;
+            const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+            
+            if (diffDays === 0) {
+                // Today
+                return `Hôm nay, ${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}`;
+            } else if (diffDays === 1) {
+                // Yesterday
+                return `Hôm qua, ${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}`;
+            } else if (diffDays < 7) {
+                // This week
+                const days = ['Chủ nhật', 'Thứ hai', 'Thứ ba', 'Thứ tư', 'Thứ năm', 'Thứ sáu', 'Thứ bảy'];
+                return `${days[date.getDay()]}, ${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}`;
+            } else {
+                // Older
+                return `${date.getDate().toString().padStart(2, '0')}/${(date.getMonth()+1).toString().padStart(2, '0')}/${date.getFullYear()}`;
+            }
+        }
+        
+        // ====================
+        // SCREEN LOADERS
+        // ====================
+        
+        // Load avatar selection screen
+        function loadAvatarSelection() {
+            elements.avatarSelection.innerHTML = '';
+            
+            AppState.avatars.forEach(avatar => {
+                const avatarEl = document.createElement('div');
+                avatarEl.className = 'avatar-option';
+                avatarEl.dataset.avatarId = avatar.id;
+                
+                avatarEl.innerHTML = `
+                    <div class="avatar-image" style="background-color: ${avatar.color}">
+                        ${avatar.emoji}
+                    </div>
+                    <div class="avatar-name">${avatar.name}</div>
+                `;
+                
+                // Select first avatar by default
+                if (avatar.id === 1) {
+                    avatarEl.classList.add('selected');
+                    AppState.selectedAvatar = 1;
+                }
+                
+                avatarEl.addEventListener('click', () => {
+                    // Deselect all avatars
+                    document.querySelectorAll('.avatar-option').forEach(opt => {
+                        opt.classList.remove('selected');
+                    });
+                    
+                    // Select this avatar
+                    avatarEl.classList.add('selected');
+                    AppState.selectedAvatar = avatar.id;
+                });
+                
+                elements.avatarSelection.appendChild(avatarEl);
+            });
+        }
+        
+        // Load dashboard data
+        function loadDashboard() {
+            if (!AppState.currentUser) return;
+            
+            const user = AppState.currentUser;
+            
+            // Update user info
+            elements.dashboardUsername.textContent = user.username;
+            elements.dashboardLevel.textContent = `Cấp: ${user.level}`;
+            elements.dashboardPoints.textContent = user.greenPoints;
+            elements.dashboardAvatar.textContent = user.avatar;
+            elements.dashboardAvatar.style.backgroundColor = AppState.avatars.find(a => a.id === user.avatarId)?.color || '#0A7C72';
+            elements.headerAvatar.textContent = user.avatar;
+            elements.headerAvatar.style.backgroundColor = AppState.avatars.find(a => a.id === user.avatarId)?.color || '#0A7C72';
+            
+            // Update progress
+            const completed = user.completedLessons.length;
+            const total = AppState.lessons.length;
+            const percent = Math.round((completed / total) * 100);
+            
+            elements.completedLessons.textContent = completed;
+            elements.totalLessons.textContent = total;
+            elements.progressPercent.textContent = `${percent}%`;
+            elements.progressFill.style.width = `${percent}%`;
+            
+            // Find next lesson
+            const nextLesson = AppState.lessons.find(lesson => 
+                !user.completedLessons.includes(lesson.id) && 
+                (lesson.status === 'unlocked' || lesson.status === 'completed')
+            );
+            
+            if (nextLesson) {
+                elements.nextLesson.textContent = `Bài tiếp theo: ${nextLesson.title}`;
+            } else if (completed === total) {
+                elements.nextLesson.textContent = 'Đã hoàn thành tất cả bài học!';
+            } else {
+                elements.nextLesson.textContent = 'Mở khóa bài học tiếp theo...';
+            }
+            
+            // Load recent achievements (max 3)
+            const userAchievements = AppState.achievements.filter(a => 
+                user.achievements.includes(a.id)
+            ).slice(0, 3);
+            
+            elements.recentAchievements.innerHTML = '';
+            
+            if (userAchievements.length === 0) {
+                elements.recentAchievements.innerHTML = `
+                    <div style="text-align: center; padding: 20px; color: var(--text-light);">
+                        <p>Chưa có thành tích nào. Hãy bắt đầu học để nhận thành tích đầu tiên!</p>
+                    </div>
+                `;
+            } else {
+                userAchievements.forEach(achievement => {
+                    const achievementEl = document.createElement('div');
+                    achievementEl.className = 'achievement-card';
+                    achievementEl.innerHTML = `
+                        <div class="achievement-icon unlocked">
+                            <span>${achievement.icon}</span>
+                        </div>
+                        <div class="achievement-info">
+                            <div class="achievement-name">${achievement.name}</div>
+                            <div class="achievement-description">${achievement.description}</div>
+                        </div>
+                    `;
+                    elements.recentAchievements.appendChild(achievementEl);
+                });
+            }
+            
+            // Update new lessons badge
+            const newLessons = AppState.lessons.filter(lesson => 
+                lesson.status === 'unlocked' && 
+                !user.completedLessons.includes(lesson.id)
+            ).length;
+            
+            if (newLessons > 0) {
+                elements.newLessonsBadge.textContent = newLessons;
+                elements.newLessonsBadge.classList.remove('hidden');
+            } else {
+                elements.newLessonsBadge.classList.add('hidden');
+            }
+        }
+        
+        // Load lessons
+        function loadLessons() {
+            if (!AppState.currentUser) return;
+            
+            const user = AppState.currentUser;
+            elements.lessonsList.innerHTML = '';
+            
+            AppState.lessons.forEach(lesson => {
+                const lessonEl = document.createElement('div');
+                lessonEl.className = 'lesson-card';
+                lessonEl.dataset.lessonId = lesson.id;
+                
+                // Determine status text and class
+                let statusText = '';
+                let statusClass = '';
+                
+                if (lesson.status === 'locked') {
+                    statusText = '🔒';
+                    statusClass = 'locked';
+                } else if (user.completedLessons.includes(lesson.id)) {
+                    statusText = '✓';
+                    statusClass = 'completed';
+                } else {
+                    statusText = '→';
+                    statusClass = 'unlocked';
+                }
+                
+                lessonEl.innerHTML = `
+                    <div class="lesson-status ${statusClass}">${statusText}</div>
+                    <div class="lesson-title">${lesson.title}</div>
+                    <div class="lesson-description">${lesson.description}</div>
+                    <div class="lesson-meta">
+                        <span>${lesson.duration}</span>
+                        <div class="lesson-reward">
+                            <span>+${lesson.reward}</span>
+                            <i class="fas fa-seedling"></i>
+                        </div>
+                    </div>
+                `;
+                
+                // Add click event if not locked
+                if (lesson.status !== 'locked') {
+                    lessonEl.addEventListener('click', () => {
+                        openLessonDetail(lesson.id);
+                    });
+                } else {
+                    lessonEl.style.opacity = '0.7';
+                    lessonEl.addEventListener('click', () => {
+                        showNotification("Bài học bị khóa", "Hoàn thành bài học trước để mở khóa bài này.");
+                    });
+                }
+                
+                elements.lessonsList.appendChild(lessonEl);
+            });
+        }
+        
+        // Open lesson detail
+        function openLessonDetail(lessonId) {
+            const lesson = AppState.lessons.find(l => l.id === lessonId);
+            if (!lesson) return;
+            
+            AppState.currentLesson = lesson;
+            
+            // Update UI
+            elements.lessonDetailHeader.textContent = lesson.title;
+            elements.lessonDetailContent.innerHTML = lesson.content;
+            elements.lessonReward.textContent = `+${lesson.reward}`;
+            
+            // Check if user has read this lesson
+            const user = AppState.currentUser;
+            const isRead = user.lessonProgress && user.lessonProgress[lessonId] && user.lessonProgress[lessonId].read;
+            
+            // Update button text
+            if (isRead) {
+                elements.btnMarkAsRead.innerHTML = '<i class="fas fa-check-circle"></i> Đã đọc';
+                elements.btnMarkAsRead.disabled = true;
+            } else {
+                elements.btnMarkAsRead.innerHTML = '<i class="fas fa-check-circle"></i> Đánh dấu đã đọc';
+                elements.btnMarkAsRead.disabled = false;
+            }
+            
+            // Switch to lesson detail screen
+            switchScreen('lessonDetail', AppState.currentScreen);
+        }
+        
+        // Mark lesson as read
+        function markLessonAsRead() {
+            if (!AppState.currentLesson) return;
+            
+            const success = AppState.markLessonAsRead(AppState.currentLesson.id);
+            
+            if (success) {
+                showNotification("Đã đánh dấu đã đọc", "Bạn có thể làm bài kiểm tra khi sẵn sàng!");
+                elements.btnMarkAsRead.innerHTML = '<i class="fas fa-check-circle"></i> Đã đọc';
+                elements.btnMarkAsRead.disabled = true;
+                
+                // Update dashboard
+                loadDashboard();
+            }
+        }
+        
+        // Start quiz for current lesson
+        function startQuizForCurrentLesson() {
+            if (!AppState.currentLesson) return;
+            
+            const quiz = AppState.startQuiz(AppState.currentLesson.id);
+            
+            if (!quiz) {
+                showNotification("Lỗi", "Không thể tìm thấy bài kiểm tra");
+                return;
+            }
+            
+            // Update UI
+            elements.quizHeaderTitle.textContent = `Kiểm tra: ${AppState.currentLesson.title}`;
+            elements.quizTitle.textContent = quiz.title;
+            elements.totalQuestions.textContent = quiz.questions.length;
+            elements.quizPointsReward.textContent = `+${quiz.reward}`;
+            
+            // Start timer
+            startQuizTimer(quiz.timeLimit);
+            
+            // Load first question
+            loadQuizQuestion(0);
+            
+            // Switch to quiz screen
+            switchScreen('quiz', AppState.currentScreen);
+        }
+        
+        // Load quiz question
+        function loadQuizQuestion(questionIndex) {
+            if (!AppState.currentQuiz) return;
+            
+            const quiz = AppState.currentQuiz;
+            const question = quiz.questions[questionIndex];
+            
+            if (!question) return;
+            
+            // Update UI
+            elements.currentQuestion.textContent = questionIndex + 1;
+            elements.questionText.textContent = question.text;
+            
+            // Clear options
+            elements.optionsContainer.innerHTML = '';
+            
+            // Load options
+            question.options.forEach((option, index) => {
+                const optionEl = document.createElement('button');
+                optionEl.className = 'option-btn';
+                optionEl.textContent = `${String.fromCharCode(65 + index)}. ${option}`;
+                optionEl.dataset.optionIndex = index;
+                
+                // Check if already selected
+                if (AppState.quizAnswers[question.id] === index) {
+                    optionEl.classList.add('selected');
+                }
+                
+                optionEl.addEventListener('click', () => {
+                    // Deselect all options
+                    document.querySelectorAll('.option-btn').forEach(btn => {
+                        btn.classList.remove('selected');
+                    });
+                    
+                    // Select this option
+                    optionEl.classList.add('selected');
+                    
+                    // Save answer
+                    AppState.submitQuizAnswer(question.id, index);
+                    
+                    // Enable next button
+                    elements.btnNextQuestion.disabled = false;
+                    
+                    // Update button text if last question
+                    if (questionIndex === quiz.questions.length - 1) {
+                        elements.btnNextQuestion.textContent = 'Kết thúc';
+                        elements.btnNextQuestion.innerHTML = 'Kết thúc <i class="fas fa-check"></i>';
+                    }
+                });
+                
+                elements.optionsContainer.appendChild(optionEl);
+            });
+            
+            // Update navigation buttons
+            elements.btnPrevQuestion.disabled = questionIndex === 0;
+            elements.btnNextQuestion.disabled = AppState.quizAnswers[question.id] === undefined;
+            
+            // Update button text
+            if (questionIndex === quiz.questions.length - 1) {
+                elements.btnNextQuestion.textContent = 'Kết thúc';
+                elements.btnNextQuestion.innerHTML = 'Kết thúc <i class="fas fa-check"></i>';
+            } else {
+                elements.btnNextQuestion.textContent = 'Câu tiếp theo';
+                elements.btnNextQuestion.innerHTML = 'Câu tiếp theo <i class="fas fa-arrow-right"></i>';
+            }
+            
+            // Update current question index
+            AppState.currentQuestionIndex = questionIndex;
+        }
+        
+        // Start quiz timer
+        function startQuizTimer(timeLimit) {
+            AppState.quizTimeLeft = timeLimit;
+            
+            updateQuizTimerDisplay();
+            
+            AppState.quizTimer = setInterval(() => {
+                AppState.quizTimeLeft--;
+                updateQuizTimerDisplay();
+                
+                if (AppState.quizTimeLeft <= 0) {
+                    clearInterval(AppState.quizTimer);
+                    endQuizDueToTime();
+                }
+            }, 1000);
+        }
+        
+        // Update quiz timer display
+        function updateQuizTimerDisplay() {
+            const minutes = Math.floor(AppState.quizTimeLeft / 60);
+            const seconds = AppState.quizTimeLeft % 60;
+            elements.quizTimer.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            
+            // Change color when time is running out
+            if (AppState.quizTimeLeft <= 60) {
+                elements.quizTimer.style.color = 'var(--danger)';
+            } else if (AppState.quizTimeLeft <= 180) {
+                elements.quizTimer.style.color = 'var(--warning)';
+            }
+        }
+        
+        // End quiz due to time
+        function endQuizDueToTime() {
+            showNotification("Hết giờ!", "Thời gian làm bài đã hết. Bài kiểm tra sẽ được nộp tự động.");
+            
+            // Complete the quiz
+            const result = AppState.completeQuiz();
+            
+            if (result) {
+                // Clear timer
+                if (AppState.quizTimer) {
+                    clearInterval(AppState.quizTimer);
+                    AppState.quizTimer = null;
+                }
+                
+                // Load quiz result
+                loadQuizResult();
+                
+                // Switch to result screen
+                switchScreen('quizResult', 'quiz');
+            }
+        }
+        
+        // Load quiz result
+        function loadQuizResult() {
+            if (!AppState.quizResult) return;
+            
+            const result = AppState.quizResult;
+            
+            // Update UI based on result
+            if (result.passed) {
+                elements.resultIcon.className = 'result-icon success';
+                elements.resultIcon.innerHTML = '<i class="fas fa-trophy"></i>';
+                elements.resultTitle.textContent = 'Chúc mừng! Bạn đã vượt qua bài kiểm tra!';
+            } else {
+                elements.resultIcon.className = 'result-icon warning';
+                elements.resultIcon.innerHTML = '<i class="fas fa-exclamation-triangle"></i>';
+                elements.resultTitle.textContent = 'Cần cố gắng thêm!';
+            }
+            
+            elements.resultScore.textContent = `${result.score}%`;
+            elements.correctAnswers.textContent = result.correctAnswers;
+            elements.totalAnswers.textContent = result.totalQuestions;
+            elements.resultPointsEarned.textContent = result.pointsEarned;
+            
+            // Update result details text
+            if (result.passed) {
+                elements.resultDetails.innerHTML = `Bạn đã trả lời đúng <span id="correct-answers">${result.correctAnswers}</span>/<span id="total-answers">${result.totalQuestions}</span> câu hỏi`;
+            } else {
+                elements.resultDetails.innerHTML = `Bạn cần trả lời đúng ít nhất ${Math.ceil(result.totalQuestions * 0.7)}/${result.totalQuestions} câu để vượt qua bài kiểm tra`;
+            }
+        }
+        
+        // Continue learning after quiz
+        function continueLearning() {
+            // Return to lessons screen
+            switchScreen('lessons', 'quizResult');
+            
+            // Reload lessons to update status
+            loadLessons();
+            
+            // Reload dashboard
+            loadDashboard();
+        }
+        
+        // Load shop
+        function loadShop() {
+            if (!AppState.currentUser) return;
+            
+            const user = AppState.currentUser;
+            
+            // Update points display
+            elements.shopPoints.textContent = user.greenPoints;
+            
+            // Load categories
+            const categories = ['Tất cả', 'Avatar', 'Huy hiệu', 'Khung ảnh', 'Chủ đề'];
+            elements.shopCategories.innerHTML = '';
+            
+            categories.forEach((category, index) => {
+                const categoryBtn = document.createElement('button');
+                categoryBtn.className = `category-btn ${index === 0 ? 'active' : ''}`;
+                categoryBtn.textContent = category;
+                categoryBtn.dataset.category = category === 'Tất cả' ? 'all' : category.toLowerCase();
+                
+                categoryBtn.addEventListener('click', () => {
+                    // Update active state
+                    document.querySelectorAll('.category-btn').forEach(btn => btn.classList.remove('active'));
+                    categoryBtn.classList.add('active');
+                    
+                    // Filter items
+                    filterShopItems(categoryBtn.dataset.category);
+                });
+                
+                elements.shopCategories.appendChild(categoryBtn);
+            });
+            
+            // Load all items initially
+            filterShopItems('all');
+        }
+        
+        // Filter shop items by category
+        function filterShopItems(category) {
+            if (!AppState.currentUser) return;
+            
+            const user = AppState.currentUser;
+            elements.shopItems.innerHTML = '';
+            
+            let filteredItems = AppState.shopItems;
+            
+            if (category !== 'all') {
+                filteredItems = AppState.shopItems.filter(item => item.type === category);
+            }
+            
+            filteredItems.forEach(item => {
+                const itemEl = document.createElement('div');
+                itemEl.className = `shop-item ${item.owned ? 'owned' : ''}`;
+                
+                // Check if user can afford it
+                const canAfford = user.greenPoints >= item.price;
+                const isOwned = item.owned;
+                
+                let actionText = '';
+                let actionClass = '';
+                
+                if (isOwned) {
+                    actionText = 'Đã sở hữu';
+                    actionClass = 'owned';
+                } else if (canAfford) {
+                    actionText = `Mua -${item.price}`;
+                    actionClass = 'buy';
+                } else {
+                    actionText = `Cần ${item.price}`;
+                    actionClass = 'locked';
+                }
+                
+                itemEl.innerHTML = `
+                    <div class="item-image ${isOwned ? 'owned' : ''}">${item.emoji}</div>
+                    <div class="item-name">${item.name}</div>
+                    <div class="item-price">
+                        <span>${item.price}</span>
+                        <i class="fas fa-seedling"></i>
+                    </div>
+                    <button class="item-action ${actionClass}" ${isOwned || !canAfford ? 'disabled' : ''}>
+                        ${actionText}
+                    </button>
+                `;
+                
+                // Add click event for buy button
+                const buyBtn = itemEl.querySelector('.item-action');
+                if (buyBtn && !isOwned && canAfford) {
+                    buyBtn.addEventListener('click', () => {
+                        const result = AppState.buyShopItem(item.id);
+                        
+                        if (result.success) {
+                            showNotification("Mua thành công!", result.message);
+                            
+                            // Update UI
+                            loadShop();
+                            loadDashboard();
+                            loadProfile();
+                        } else {
+                            showNotification("Không thể mua", result.message);
+                        }
+                    });
+                }
+                
+                elements.shopItems.appendChild(itemEl);
+            });
+        }
+        
+        // Load achievements
+        function loadAchievements() {
+            if (!AppState.currentUser) return;
+            
+            const user = AppState.currentUser;
+            
+            // Update user info
+            elements.achievementsUsername.textContent = user.username;
+            elements.achievementsPoints.textContent = user.greenPoints;
+            elements.totalAchievements.textContent = user.achievements.length;
+            elements.maxAchievements.textContent = AppState.achievements.length;
+            
+            // Load achievements
+            elements.achievementsList.innerHTML = '';
+            
+            AppState.achievements.forEach(achievement => {
+                const isUnlocked = user.achievements.includes(achievement.id);
+                const progressPercent = Math.min(100, (achievement.progress / achievement.threshold) * 100);
+                
+                const achievementEl = document.createElement('div');
+                achievementEl.className = 'achievement-card';
+                achievementEl.innerHTML = `
+                    <div class="achievement-icon ${isUnlocked ? 'unlocked' : 'locked'}">
+                        <span>${achievement.icon}</span>
+                    </div>
+                    <div class="achievement-info">
+                        <div class="achievement-name">${achievement.name}</div>
+                        <div class="achievement-description">${achievement.description}</div>
+                        <div class="achievement-progress">
+                            <div class="achievement-progress-fill" style="width: ${progressPercent}%"></div>
+                        </div>
+                        <div style="font-size: 12px; color: var(--text-light); margin-top: 4px;">
+                            ${isUnlocked ? 'Đã đạt được' : `Tiến độ: ${achievement.progress}/${achievement.threshold}`}
+                        </div>
+                    </div>
+                    <div class="points-value" style="font-size: 16px;">
+                        <span>+${achievement.reward}</span>
+                        <i class="fas fa-seedling"></i>
+                    </div>
+                `;
+                
+                elements.achievementsList.appendChild(achievementEl);
+            });
+        }
+        
+        // Load history
+        function loadHistory() {
+            if (!AppState.currentUser) return;
+            
+            // Get user's activity history
+            const userActivities = AppState.currentUser.activityHistory || [];
+            
+            // Group by day
+            const activitiesByDay = {};
+            
+            userActivities.forEach(activity => {
+                const date = new Date(activity.timestamp);
+                const dateKey = `${date.getDate()}/${date.getMonth()+1}/${date.getFullYear()}`;
+                
+                if (!activitiesByDay[dateKey]) {
+                    activitiesByDay[dateKey] = [];
+                }
+                
+                activitiesByDay[dateKey].push(activity);
+            });
+            
+            // Display
+            elements.historyList.innerHTML = '';
+            
+            if (userActivities.length === 0) {
+                elements.historyList.innerHTML = `
+                    <div style="text-align: center; padding: 40px; color: var(--text-light);">
+                        <i class="fas fa-history" style="font-size: 48px; margin-bottom: 16px; opacity: 0.5;"></i>
+                        <p>Chưa có hoạt động nào được ghi lại. Hãy bắt đầu học để tạo lịch sử!</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            Object.keys(activitiesByDay).forEach(dateKey => {
+                const dayEl = document.createElement('div');
+                dayEl.className = 'history-day';
+                
+                // Format date for display
+                const [day, month, year] = dateKey.split('/');
+                const today = new Date();
+                const activityDate = new Date(year, month-1, day);
+                
+                let displayDate;
+                if (today.toDateString() === activityDate.toDateString()) {
+                    displayDate = "Hôm nay";
+                } else if (
+                    new Date(today.getTime() - 86400000).toDateString() === activityDate.toDateString()
+                ) {
+                    displayDate = "Hôm qua";
+                } else {
+                    displayDate = `Ngày ${day}/${month}/${year}`;
+                }
+                
+                dayEl.innerHTML = `<div class="day-header">${displayDate}</div>`;
+                
+                activitiesByDay[dateKey].forEach(activity => {
+                    const activityEl = document.createElement('div');
+                    activityEl.className = 'history-item';
+                    
+                    // Determine icon based on action
+                    let icon = 'fas fa-check';
+                    if (activity.action.includes('bài học')) icon = 'fas fa-book';
+                    else if (activity.action.includes('kiểm tra')) icon = 'fas fa-question-circle';
+                    else if (activity.action.includes('thành tích')) icon = 'fas fa-trophy';
+                    else if (activity.action.includes('mua')) icon = 'fas fa-shopping-cart';
+                    else if (activity.action.includes('đăng nhập') || activity.action.includes('đăng ký')) icon = 'fas fa-user';
+                    
+                    // Format points display
+                    let pointsDisplay = '';
+                    if (activity.points > 0) {
+                        pointsDisplay = `+${activity.points}`;
+                    } else if (activity.points < 0) {
+                        pointsDisplay = `${activity.points}`;
+                    }
+                    
+                    activityEl.innerHTML = `
+                        <div class="history-icon">
+                            <i class="${icon}"></i>
+                        </div>
+                        <div class="history-details">
+                            <div class="history-action">${activity.action}</div>
+                            <div class="history-time">${formatDate(activity.timestamp)}</div>
+                        </div>
+                        ${pointsDisplay ? `
+                            <div class="history-points">
+                                <span>${pointsDisplay}</span>
+                                <i class="fas fa-seedling"></i>
+                            </div>
+                        ` : ''}
+                    `;
+                    
+                    dayEl.appendChild(activityEl);
+                });
+                
+                elements.historyList.appendChild(dayEl);
+            });
+        }
+        
+        // Load profile
+        function loadProfile() {
+            if (!AppState.currentUser) return;
+            
+            const user = AppState.currentUser;
+            
+            // Update profile info
+            elements.profileAvatar.textContent = user.avatar;
+            elements.profileAvatar.style.backgroundColor = AppState.avatars.find(a => a.id === user.avatarId)?.color || '#0A7C72';
+            elements.profilePoints.textContent = user.greenPoints;
+            elements.profileLessons.textContent = user.completedLessons.length;
+            elements.profileAchievements.textContent = user.achievements.length;
+            elements.profileStreak.textContent = user.loginStreak || 1;
+            elements.profileUsername.textContent = user.username;
+            elements.profileLevel.textContent = user.level;
+            elements.profileJoinDate.textContent = formatDate(user.joinDate);
+        }
+        
+        // Load chat
+        function loadChat() {
+            // Clear current messages except the first welcome message
+            const welcomeMessage = elements.chatMessages.querySelector('.message.bot');
+            elements.chatMessages.innerHTML = '';
+            
+            if (welcomeMessage) {
+                elements.chatMessages.appendChild(welcomeMessage);
+            }
+            
+            // Load chat history
+            AppState.chatHistory.forEach(chat => {
+                const messageEl = document.createElement('div');
+                messageEl.className = `message ${chat.sender}`;
+                messageEl.textContent = chat.message;
+                elements.chatMessages.appendChild(messageEl);
+            });
+            
+            // Scroll to bottom
+            elements.chatMessages.scrollTop = elements.chatMessages.scrollHeight;
+        }
+        
+        // Process EcoBot response
+        function processEcoBotMessage(userMessage) {
+            const lowerMessage = userMessage.toLowerCase();
+            
+            // Simple rule-based responses
+            if (lowerMessage.includes('xin chào') || lowerMessage.includes('hello') || lowerMessage.includes('hi')) {
+                return "Xin chào! Tôi là EcoBot, trợ lý ảo của EcoLearn. Tôi có thể giúp gì cho bạn hôm nay?";
+            } else if (lowerMessage.includes('bài học') || lowerMessage.includes('học')) {
+                return "EcoLearn có 10 bài học về môi trường. Bài đầu tiên miễn phí, các bài sau cần hoàn thành bài trước. Mỗi bài có lý thuyết và bài kiểm tra riêng!";
+            } else if (lowerMessage.includes('điểm xanh') || lowerMessage.includes('điểm')) {
+                return "Điểm xanh là phần thưởng khi học. Bài học: 20-40 điểm, Bài kiểm tra: 30-50 điểm, Thành tích: 50-1000 điểm. Cửa hàng: Avatar 100-300 điểm, Huy hiệu 500-1000 điểm.";
+            } else if (lowerMessage.includes('cửa hàng') || lowerMessage.includes('mua')) {
+                return "Cửa hàng có avatar (100-300 điểm), huy hiệu (500-1000 điểm), khung ảnh (1500 điểm), chủ đề (2000 điểm). Bạn cần học để kiếm điểm!";
+            } else if (lowerMessage.includes('thành tích') || lowerMessage.includes('huy hiệu')) {
+                return "Có 8 thành tích: Đăng ký (50 điểm), 5 bài học (200 điểm), 10 bài học (500 điểm), Điểm tối đa (100 điểm), Mua hàng (100 điểm), Sưu tầm (500 điểm), 1000 điểm (200 điểm), 5000 điểm (1000 điểm).";
+            } else if (lowerMessage.includes('môi trường') || lowerMessage.includes('xanh')) {
+                return "Môi trường là tất cả những gì xung quanh chúng ta. Bảo vệ môi trường là trách nhiệm của mỗi người! Bài 1 dạy khái niệm cơ bản.";
+            } else if (lowerMessage.includes('tái chế')) {
+                return "Tái chế giúp giảm rác, tiết kiệm tài nguyên. Bài 3 dạy phân loại rác và lợi ích tái chế.";
+            } else if (lowerMessage.includes('cảm ơn')) {
+                return "Không có gì! Nếu bạn có thêm câu hỏi, đừng ngần ngại hỏi tôi nhé!";
+            } else {
+                return "Xin lỗi, tôi chỉ trả lời về: bài học, điểm xanh, cửa hàng, thành tích, môi trường, tái chế. Bạn muốn biết về chủ đề nào?";
+            }
+        }
+        
+        // ====================
+        // EVENT LISTENERS
+        // ====================
+        
+        // Login/Register events
+        elements.btnLogin.addEventListener('click', () => {
+            const username = elements.loginUsername.value.trim();
+            const password = elements.loginPassword.value;
+            
+            // Simple validation
+            if (username.length < 3) {
+                document.getElementById('username-error').style.display = 'block';
+                return;
+            } else {
+                document.getElementById('username-error').style.display = 'none';
+            }
+            
+            if (password.length < 6) {
+                document.getElementById('password-error').style.display = 'block';
+                return;
+            } else {
+                document.getElementById('password-error').style.display = 'none';
+            }
+            
+            // Attempt login
+            const result = AppState.loginUser(username, password);
+            
+            if (result.success) {
+                // Hide loading after a short delay
+                setTimeout(() => {
+                    elements.loading.classList.add('hidden');
+                }, 500);
+                
+                // Switch to dashboard
+                switchScreen('dashboard');
+                
+                // Show welcome notification
+                showNotification(`Chào mừng ${username}!`, "Hãy bắt đầu hành trình học tập xanh của bạn!");
+            } else {
+                showNotification("Đăng nhập thất bại", result.message);
+            }
+        });
+        
+        elements.btnShowRegister.addEventListener('click', () => {
+            elements.loginForm.classList.add('hidden');
+            elements.registerForm.classList.remove('hidden');
+        });
+        
+        elements.btnBackLogin.addEventListener('click', () => {
+            elements.registerForm.classList.add('hidden');
+            elements.loginForm.classList.remove('hidden');
+        });
+        
+        elements.btnRegister.addEventListener('click', () => {
+            const username = elements.registerUsername.value.trim();
+            const password = elements.registerPassword.value;
+            const confirm = elements.registerConfirm.value;
+            
+            // Validation
+            let hasError = false;
+            
+            if (username.length < 3 || username.length > 20) {
+                document.getElementById('register-username-error').textContent = 'Tên đăng nhập phải từ 3-20 ký tự';
+                document.getElementById('register-username-error').style.display = 'block';
+                hasError = true;
+            } else if (AppState.users[username]) {
+                document.getElementById('register-username-error').textContent = 'Tên đăng nhập đã tồn tại';
+                document.getElementById('register-username-error').style.display = 'block';
+                hasError = true;
+            } else {
+                document.getElementById('register-username-error').style.display = 'none';
+            }
+            
+            if (password.length < 6) {
+                document.getElementById('register-password-error').textContent = 'Mật khẩu phải có ít nhất 6 ký tự';
+                document.getElementById('register-password-error').style.display = 'block';
+                hasError = true;
+            } else {
+                document.getElementById('register-password-error').style.display = 'none';
+            }
+            
+            if (password !== confirm) {
+                document.getElementById('register-confirm-error').textContent = 'Mật khẩu xác nhận không khớp';
+                document.getElementById('register-confirm-error').style.display = 'block';
+                hasError = true;
+            } else {
+                document.getElementById('register-confirm-error').style.display = 'none';
+            }
+            
+            if (hasError) return;
+            
+            // Switch to avatar selection
+            switchScreen('avatarSelection', 'login');
+        });
+        
+        // Avatar selection
+        elements.btnConfirmAvatar.addEventListener('click', () => {
+            const username = elements.registerUsername.value.trim();
+            const password = elements.registerPassword.value;
+            
+            if (!AppState.selectedAvatar) {
+                showNotification("Lỗi", "Vui lòng chọn một avatar");
+                return;
+            }
+            
+            // Register user with selected avatar
+            const result = AppState.registerUser(username, password, AppState.selectedAvatar);
+            
+            if (result.success) {
+                // Login the newly registered user
+                const loginResult = AppState.loginUser(username, password);
+                
+                if (loginResult.success) {
+                    showNotification("Đăng ký thành công", "Chào mừng bạn đến với EcoLearn!");
+                    
+                    // Switch to dashboard
+                    switchScreen('dashboard');
+                    
+                    // Show achievement notification
+                    setTimeout(() => {
+                        showNotification("Thành tích đầu tiên!", "Bạn đã nhận được 50 điểm xanh cho việc đăng ký tài khoản!");
+                    }, 1000);
+                }
+            } else {
+                showNotification("Đăng ký thất bại", result.message);
+            }
+        });
+        
+        // Quick actions
+        elements.actionLessons.addEventListener('click', () => {
+            switchScreen('lessons');
+        });
+        
+        elements.actionQuiz.addEventListener('click', () => {
+            // Check if user has any unlocked lessons
+            const user = AppState.currentUser;
+            const unlockedLesson = AppState.lessons.find(lesson => 
+                lesson.status === 'unlocked' && 
+                !user.completedLessons.includes(lesson.id)
+            );
+            
+            if (unlockedLesson) {
+                openLessonDetail(unlockedLesson.id);
+            } else {
+                showNotification("Không có bài học", "Bạn cần mở khóa bài học trước khi làm kiểm tra.");
+                switchScreen('lessons');
+            }
+        });
+        
+        elements.actionShop.addEventListener('click', () => {
+            switchScreen('shop');
+        });
+        
+        elements.actionEcobot.addEventListener('click', () => {
+            switchScreen('ecobot');
+        });
+        
+        // Navigation - Add profile click on avatar
+        elements.headerAvatar.addEventListener('click', () => {
+            switchScreen('profile');
+        });
+        
+        elements.navItems.forEach(item => {
+            item.addEventListener('click', (e) => {
+                e.preventDefault();
+                const screen = item.dataset.screen;
+                switchScreen(screen);
+            });
+        });
+        
+        // Back buttons
+        elements.backFromLessons.addEventListener('click', () => {
+            switchScreen('dashboard');
+        });
+        
+        elements.backFromLessonDetail.addEventListener('click', () => {
+            switchScreen('lessons', 'lessonDetail');
+        });
+        
+        elements.backFromQuiz.addEventListener('click', () => {
+            // Confirm before leaving quiz
+            if (confirm("Bạn có chắc muốn rời bài kiểm tra? Tiến độ hiện tại sẽ bị mất.")) {
+                // Clear quiz timer
+                if (AppState.quizTimer) {
+                    clearInterval(AppState.quizTimer);
+                    AppState.quizTimer = null;
+                }
+                
+                // Reset quiz state
+                AppState.currentQuiz = null;
+                AppState.quizAnswers = {};
+                
+                switchScreen('lessonDetail', 'quiz');
+            }
+        });
+        
+        elements.backFromQuizResult.addEventListener('click', () => {
+            switchScreen('lessons', 'quizResult');
+        });
+        
+        elements.backFromShop.addEventListener('click', () => {
+            switchScreen('dashboard');
+        });
+        
+        elements.backFromAchievements.addEventListener('click', () => {
+            switchScreen('dashboard');
+        });
+        
+        elements.backFromHistory.addEventListener('click', () => {
+            switchScreen('dashboard');
+        });
+        
+        elements.backFromEcobot.addEventListener('click', () => {
+            switchScreen('dashboard');
+        });
+        
+        elements.backFromProfile.addEventListener('click', () => {
+            switchScreen('dashboard');
+        });
+        
+        // Lesson detail actions
+        elements.btnMarkAsRead.addEventListener('click', markLessonAsRead);
+        elements.btnStartQuiz.addEventListener('click', startQuizForCurrentLesson);
+        
+        // Quiz navigation
+        elements.btnPrevQuestion.addEventListener('click', () => {
+            if (AppState.currentQuestionIndex > 0) {
+                loadQuizQuestion(AppState.currentQuestionIndex - 1);
+            }
+        });
+        
+        elements.btnNextQuestion.addEventListener('click', () => {
+            if (!AppState.currentQuiz) return;
+            
+            const currentQuestionIndex = AppState.currentQuestionIndex;
+            const totalQuestions = AppState.currentQuiz.questions.length;
+            
+            if (currentQuestionIndex < totalQuestions - 1) {
+                // Go to next question
+                loadQuizQuestion(currentQuestionIndex + 1);
+            } else {
+                // Finish quiz
+                const result = AppState.completeQuiz();
+                
+                if (result) {
+                    // Clear timer
+                    if (AppState.quizTimer) {
+                        clearInterval(AppState.quizTimer);
+                        AppState.quizTimer = null;
+                    }
+                    
+                    // Load quiz result
+                    loadQuizResult();
+                    
+                    // Switch to result screen
+                    switchScreen('quizResult', 'quiz');
+                }
+            }
+        });
+        
+        // Quiz result actions
+        elements.btnContinueLearning.addEventListener('click', continueLearning);
+        elements.btnReviewQuiz.addEventListener('click', () => {
+            // Go back to quiz to review answers
+            switchScreen('quiz', 'quizResult');
+        });
+        
+        // Clear history button
+        elements.btnClearHistory.addEventListener('click', () => {
+            if (confirm("Bạn có chắc muốn xóa toàn bộ lịch sử hoạt động? Hành động này không thể hoàn tác.")) {
+                AppState.currentUser.activityHistory = [];
+                AppState.saveState();
+                loadHistory();
+                showNotification("Đã xóa lịch sử", "Toàn bộ lịch sử hoạt động đã được xóa.");
+            }
+        });
+        
+        // Clear chat button
+        elements.btnClearChat.addEventListener('click', () => {
+            if (confirm("Bạn có chắc muốn xóa toàn bộ lịch sử trò chuyện?")) {
+                AppState.chatHistory = [];
+                AppState.saveState();
+                loadChat();
+                showNotification("Đã xóa trò chuyện", "Lịch sử trò chuyện đã được xóa.");
+            }
+        });
+        
+        // Profile actions
+        elements.btnChangeAvatar.addEventListener('click', () => {
+            loadAvatarSelection();
+            switchScreen('avatarSelection', 'profile');
+        });
+        
+        elements.btnLogout.addEventListener('click', () => {
+            if (confirm("Bạn có chắc muốn đăng xuất?")) {
+                AppState.currentUser = null;
+                switchScreen('login');
+                showNotification("Đã đăng xuất", "Hẹn gặp lại bạn!");
+            }
+        });
+        
+        // Change avatar in profile
+        elements.btnConfirmAvatar.addEventListener('click', () => {
+            if (!AppState.selectedAvatar) {
+                showNotification("Lỗi", "Vui lòng chọn một avatar");
+                return;
+            }
+            
+            const success = AppState.changeAvatar(AppState.selectedAvatar);
+            
+            if (success) {
+                showNotification("Thay đổi thành công", "Avatar của bạn đã được cập nhật!");
+                
+                // Update UI
+                loadDashboard();
+                loadProfile();
+                
+                // Return to profile
+                switchScreen('profile', 'avatarSelection');
+            } else {
+                showNotification("Lỗi", "Bạn chưa sở hữu avatar này. Hãy mua nó trong cửa hàng!");
+            }
+        });
+        
+        // EcoBot chat
+        elements.sendMessage.addEventListener('click', sendChatMessage);
+        elements.chatInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                sendChatMessage();
+            }
+        });
+        
+        function sendChatMessage() {
+            const message = elements.chatInput.value.trim();
+            
+            if (!message) return;
+            
+            // Add user message to chat
+            const userMessageEl = document.createElement('div');
+            userMessageEl.className = 'message user';
+            userMessageEl.textContent = message;
+            elements.chatMessages.appendChild(userMessageEl);
+            
+            // Add to chat history
+            AppState.addChatMessage('user', message);
+            
+            // Clear input
+            elements.chatInput.value = '';
+            
+            // Scroll to bottom
+            elements.chatMessages.scrollTop = elements.chatMessages.scrollHeight;
+            
+            // Simulate bot thinking
+            setTimeout(() => {
+                // Get bot response
+                const botResponse = processEcoBotMessage(message);
+                
+                // Add bot message to chat
+                const botMessageEl = document.createElement('div');
+                botMessageEl.className = 'message bot';
+                botMessageEl.textContent = botResponse;
+                elements.chatMessages.appendChild(botMessageEl);
+                
+                // Add to chat history
+                AppState.addChatMessage('bot', botResponse);
+                
+                // Scroll to bottom
+                elements.chatMessages.scrollTop = elements.chatMessages.scrollHeight;
+            }, 500);
+        }
+        
+        // ====================
+        // INITIALIZATION
+        // ====================
+        
+        // Initialize app
+        function initApp() {
+            // Load saved state
+            AppState.loadState();
+            
+            // Reset all lessons status
+            AppState.resetLessonsStatus();
+            
+            // Simulate loading time
+            setTimeout(() => {
+                elements.loading.classList.add('hidden');
+                
+                // Always show login screen - NO DEMO ACCOUNT
+                switchScreen('login');
+            }, 1500);
+            
+            // Handle form submission
+            document.addEventListener('submit', (e) => {
+                e.preventDefault();
+            });
+        }
+        
+        // Start the app
+        document.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
